@@ -74,7 +74,9 @@ check(await until(() => !front().includes(`${PKG}/app.stark.MainActivity`), 15),
 sh('input keyevent BACK'); await nap(1500);
 // the shrunk release build, which is what gets installed for real
 if (release) {
-  adb('install', '-r', '-g', release); sh('am start -W -n app.stark/.MainActivity'); await shot('release', 9000);
+  adb('install', '-r', '-g', release); sh('am start -W -n app.stark/.MainActivity'); await shot('release-9s', 9000); await shot('release-24s', 15000);
+  sh('am force-stop app.stark'); await nap(1000); console.log(sh('am start -W -n app.stark/.MainActivity')); await shot('release-again-4s', 4000); await shot('release-again-10s', 6000);
+  console.log(adb('logcat', '-d').toString().split('\n').filter((l) => /chromium|cr_|AndroidRuntime/.test(l)).slice(-25).join('\n'));
   check(Number(sh("dumpsys alarm | grep -c 'Alarm{.*app.stark}' || true")) >= 2, 'the release build runs and sets its reminders');
 }
 const log = adb('logcat', '-d', '-b', 'crash').toString();

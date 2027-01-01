@@ -22,7 +22,8 @@ export function Scene({ id, cam, set, still, label, onControls }: { id: SceneId;
     let gone = false;
     setState('load');
     SCENES[id]().then(async (build) => {
-      await document.fonts.load('600 44px "Inter Variable"').catch(() => null); // labels are drawn with it
+      // labels are drawn with this font, but a slow one shouldn't hold up the model
+      await Promise.race([document.fonts.load('600 44px "Inter Variable"').catch(() => null), new Promise((r) => setTimeout(r, 1500))]);
       if (gone || !host.current) return;
       try {
         const s = new Stage(host.current, build, {
