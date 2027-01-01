@@ -11,7 +11,7 @@ const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if
 let n = 0;
 const shot = async (name, wait = 1200) => { await nap(wait); writeFileSync(`${out}/${String(++n).padStart(2, '0')}-${name}.png`, adb('exec-out', 'screencap', '-p')); };
 const until = async (f, s = 30) => { for (let i = 0; i < s; i++) { if (await f()) return true; await nap(1000); } return false; };
-const front = () => sh('dumpsys activity activities | grep -m1 topResumedActivity');
+const front = () => sh('dumpsys activity activities | grep -m1 topResumedActivity || true');
 const notes = () => sh('dumpsys notification --noredact');
 const open = async () => { sh(`am start -W -n ${PKG}/app.stark.MainActivity`); const [d] = await _android.devices(); const v = await d.webView({ pkg: PKG }, { timeout: 60000 }); const p = await v.page(); p.setDefaultTimeout(40000); p.on('pageerror', (e) => bad.push(`page: ${e.message}`)); return p; };
 /** A real touch, so the keyboard opens as it would for you. */
@@ -70,7 +70,7 @@ sh(`am force-stop ${PKG}`); sh('cmd uimode night yes'); await nap(3000); p = awa
 check(await p.evaluate(() => document.documentElement.dataset.theme) === 'dark', 'Auto follows the phone into dark mode');
 
 await tap(p, 'You'); await tap(p, 'Settings'); await tap(p, 'Open your tutor');
-check(await until(() => !front().includes(`${PKG}/app.stark.MainActivity`), 15), `the tutor opens outside Stark (${front().slice(-70)})`); await shot('tutor', 4000);
+check(await until(() => !front().includes(`${PKG}/app.stark.MainActivity`), 15) && front().includes('chrome'), `the tutor opens outside Stark (${front().slice(-70)})`); await shot('tutor', 4000);
 sh('input keyevent BACK'); await nap(1500);
 // the shrunk release build, which is what gets installed for real
 if (release) {
