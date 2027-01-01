@@ -14,6 +14,8 @@ const until = async (f, s = 30) => { for (let i = 0; i < s; i++) { if (await f()
 const front = () => sh('dumpsys activity activities | grep -m1 topResumedActivity');
 const notes = () => sh('dumpsys notification --noredact');
 const open = async () => { sh(`am start -W -n ${PKG}/app.stark.MainActivity`); const [d] = await _android.devices(); const v = await d.webView({ pkg: PKG }, { timeout: 60000 }); const p = await v.page(); p.setDefaultTimeout(40000); p.on('pageerror', (e) => bad.push(`page: ${e.message}`)); return p; };
+/** A real touch, so the keyboard opens as it would for you. */
+const touch = async (p, q) => { const [x, y] = await p.evaluate((q) => { const r = document.querySelector(q).getBoundingClientRect(); return [(r.x + r.width / 2) * devicePixelRatio, (r.y + r.height / 2) * devicePixelRatio].map(Math.round); }, q); sh(`input tap ${x} ${y}`); };
 const tap = (p, name) => p.getByRole('button', { name }).first().click();
 
 adb('logcat', '-c');
@@ -27,12 +29,14 @@ await tap(p, 'Sounds fair'); await shot('reminders');
 await p.getByRole('button', { name: 'Start' }).click(); await p.waitForSelector('canvas'); await shot('today', 3000);
 
 await tap(p, 'Start, about'); await p.getByRole('radio', { name: /^6/ }).click(); await tap(p, 'Prove it');
-await p.locator('#explain').tap(); await p.locator('#explain').fill('The slider pushes the sides together so the teeth lock.'); await shot('explain', 2500);
+await p.waitForTimeout(700); await touch(p, '#explain'); await p.locator('#explain').fill('The slider pushes the sides together so the teeth lock.'); await shot('explain', 2500);
 const fits = await p.evaluate(() => { const b = document.querySelector('.foot .btn').getBoundingClientRect(); return b.bottom <= innerHeight + 1; });
 check(fits, 'the keyboard doesn’t cover the button');
+check(/mInputShown=true/.test(sh('dumpsys input_method | grep mInputShown')), 'the keyboard opens');
 await tap(p, 'Show me how'); await p.waitForSelector('canvas'); await shot('explore', 4000);
 for (let i = 0; i < 3; i++) await p.getByRole('button', { name: 'Next', exact: true }).click();
 await shot('explore-last', 4000);
+sh('input swipe 300 800 800 900 400'); await nap(800); check(await p.getByRole('button', { name: 'Reset the view' }).count() === 1, 'a finger turns the model'); await touch(p, '.stage canvas'); await shot('part');
 await tap(p, 'Compare'); await p.getByRole('checkbox').first().click(); await shot('compare');
 await tap(p, 'I had 1'); await p.getByRole('radio', { name: /^2/ }).click(); await tap(p, 'Be honest');
 // stop the app dead halfway: the work must survive

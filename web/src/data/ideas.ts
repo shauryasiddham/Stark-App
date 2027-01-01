@@ -44,13 +44,13 @@ export const IDEAS: Topic[] = [
     ],
     points: ['The data only included planes that returned', 'Hits seen on them were survivable hits', 'Planes hit in the engines didn’t come back', 'So the places with no holes were the most dangerous', 'You have to ask what’s missing from the data'],
     quiz: { q: '“This billionaire dropped out of school, so school doesn’t matter.” What’s missing?', a: ['How much they earn', 'What they studied', 'Everyone who dropped out and didn’t succeed', 'Nothing, it’s a fair point'], right: 2, why: 'You hear about the one who made it. The thousands who dropped out and struggled don’t give interviews. They’re the planes that didn’t return.' },
-    build: 'You want to start a YouTube channel and you’re watching tips from big YouTubers. What would you look at instead to find out what really works?',
+    build: 'Say you’re starting a YouTube channel, so you’re watching tips from big YouTubers. What would you look at instead to find out what really works?',
     more: ['Give me five everyday examples of survivorship bias', 'How do scientists avoid this mistake?', 'Did Wald really say this?'],
     fine: 'Wald’s wartime work is real. The dots here are simulated to show the idea, and the famous dotted-plane picture is a modern illustration too.',
   },
   {
     id: 'llm', area: 'ideas', name: 'How AI writes', ask: 'how ChatGPT or Claude comes up with its answers',
-    hook: 'It never plans a paragraph the way you’d think. It picks the next word. Then the next.',
+    hook: 'It doesn’t look up an answer. It picks the next word. Then the next.',
     nudge: 'Does it look things up? How does it pick what to say? Why can it be confidently wrong?',
     steps: [
       { t: 'One question, over and over', x: 'A language model does one job: given the text so far, **score every possible next word**. Here there are five. Real ones score around 100,000 word-pieces at once.', cam: [0, 10, 10.5, 0, 0.9, 0], set: { temp: 0.8 } },

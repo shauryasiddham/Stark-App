@@ -42,3 +42,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: shots, path: shots }
+      - name: Print small copies of the screenshots
+        if: always()
+        run: |
+          sudo apt-get install -y -qq imagemagick > /dev/null
+          montage shots/*.png -resize 300x -geometry +4+4 -tile 6x -quality 62 sheet.jpg
+          echo SHEET-START; base64 -w 4000 sheet.jpg; echo SHEET-END
