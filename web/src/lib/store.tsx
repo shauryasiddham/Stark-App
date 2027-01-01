@@ -10,14 +10,14 @@ export const useStore = () => useContext(Ctx);
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [s, setS] = useState<State>(() => roll(parse(native.load()) ?? fresh()));
   const [today, setToday] = useState(dayKey);
-  const [system, setSystem] = useState(() => matchMedia('(prefers-color-scheme: dark)').matches);
+  const [system, setSystem] = useState(native.night);
   const dark = s.settings.theme === 'system' ? system : s.settings.theme === 'dark';
   const [asked, setAsked] = useState(0);
   const live = useRef(s);
   live.current = s;
 
   useEffect(() => {
-    const m = matchMedia('(prefers-color-scheme: dark)'), on = () => setSystem(m.matches);
+    const m = matchMedia('(prefers-color-scheme: dark)'), on = () => setSystem(native.night());
     m.addEventListener('change', on);
     // the app can stay open past midnight
     const check = () => {

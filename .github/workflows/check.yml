@@ -24,6 +24,11 @@ jobs:
         working-directory: web
       - run: ./gradlew --console=plain :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
         working-directory: android
+      - name: Build the release with a throwaway key
+        working-directory: android
+        run: |
+          keytool -genkeypair -keystore /tmp/t.keystore -storepass testing -keypass testing -alias stark -keyalg RSA -keysize 2048 -validity 30 -dname CN=test
+          STARK_KEYSTORE_FILE=/tmp/t.keystore STARK_KEYSTORE_PASSWORD=testing ./gradlew --console=plain :app:assembleRelease
       - run: npm i --no-save playwright-core@1.56.1
         working-directory: web
       - name: Allow the emulator to use the machine's virtualisation
@@ -38,7 +43,7 @@ jobs:
           profile: pixel_6
           disk-size: 6G
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: node web/scripts/phone.mjs android/app/build/outputs/apk/debug/app-debug.apk shots
+          script: node web/scripts/phone.mjs android/app/build/outputs/apk/debug/app-debug.apk shots android/app/build/outputs/apk/release/app-release.apk
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: shots, path: shots }

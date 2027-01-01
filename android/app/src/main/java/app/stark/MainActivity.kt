@@ -61,7 +61,7 @@ class MainActivity : ComponentActivity() {
         root = FrameLayout(this).apply { addView(web) }
         setContentView(root)
         window.isNavigationBarContrastEnforced = false
-        bars(Store.plan(this)?.dark ?: (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES))
+        bars(Store.plan(this)?.dark ?: night())
 
         // the page draws behind the system bars and keeps its text clear of them; the keyboard pushes it up
         ViewCompat.setOnApplyWindowInsetsListener(root) { v, all ->
@@ -114,6 +114,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun night() = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
     private fun inset() = web.evaluateJavascript("document.documentElement.style.setProperty('--top','${css(top)}');document.documentElement.style.setProperty('--bottom','${css(bottom)}')", null)
     private fun css(v: Float) = String.format(Locale.ROOT, "%.1fpx", v)
     private fun tell() = web.evaluateJavascript("window.dispatchEvent(new Event('stark-back'))", null)
@@ -150,6 +151,8 @@ class MainActivity : ComponentActivity() {
 
         @JavascriptInterface fun load() = Store.read(c, Store.STATE)
         @JavascriptInterface fun save(json: String) = Store.write(c, Store.STATE, json)
+        /** WebView doesn't reliably tell the page about dark mode. Android restarts this screen when it changes. */
+        @JavascriptInterface fun night() = c.night()
         @JavascriptInterface fun version(): String = BuildConfig.VERSION_NAME
         @JavascriptInterface fun bars(dark: Boolean) = runOnUiThread { c.bars(dark) }
         @JavascriptInterface fun claude(url: String, dark: Boolean) = runOnUiThread { c.claude(url, dark) }

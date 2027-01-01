@@ -1,9 +1,9 @@
-// Uses the installed app on an emulator: node scripts/phone.mjs <apk> <out dir>
+// Uses the installed app on an emulator: node scripts/phone.mjs <debug apk> <out dir> [release apk]
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 const { _android } = createRequire(import.meta.url)('playwright-core');
-const [apk, out] = process.argv.slice(2), PKG = 'app.stark.debug', bad = [];
+const [apk, out, release] = process.argv.slice(2), PKG = 'app.stark.debug', bad = [];
 mkdirSync(out, { recursive: true });
 const adb = (...a) => execFileSync('adb', a, { maxBuffer: 64e6 }), sh = (c) => adb('shell', c).toString().trim();
 const nap = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -67,10 +67,16 @@ sh(`am broadcast -n ${PKG}/app.stark.ReminderReceiver --es kind slot`); await na
 check(!/Do you know how/.test(sh(`dumpsys notification --noredact | grep "android.title"`) || ''), 'no reminder once today is done');
 
 sh(`am force-stop ${PKG}`); sh('cmd uimode night yes'); await nap(3000); p = await open(); await p.waitForSelector('.tabs'); await shot('dark', 3500);
+check(await p.evaluate(() => document.documentElement.dataset.theme) === 'dark', 'Auto follows the phone into dark mode');
 
 await tap(p, 'You'); await tap(p, 'Settings'); await tap(p, 'Open your tutor');
 check(await until(() => !front().includes(`${PKG}/app.stark.MainActivity`), 15), `the tutor opens outside Stark (${front().slice(-70)})`); await shot('tutor', 4000);
 sh('input keyevent BACK'); await nap(1500);
+// the shrunk release build, which is what gets installed for real
+if (release) {
+  adb('install', '-r', '-g', release); sh('am start -W -n app.stark/.MainActivity'); await shot('release', 9000);
+  check(Number(sh("dumpsys alarm | grep -c 'Alarm{.*app.stark}' || true")) >= 2, 'the release build runs and sets its reminders');
+}
 const log = adb('logcat', '-d', '-b', 'crash').toString();
 check(!log.includes('app.stark'), 'no crashes'); if (log.includes('app.stark')) console.log(log.slice(0, 4000));
 console.log(bad.length ? `\nPROBLEMS\n${bad.join('\n')}` : '\nall good');

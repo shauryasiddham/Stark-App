@@ -10,6 +10,7 @@ interface Bridge {
   alerts(): string;
   askAlerts(): void;
   share(name: string, text: string): void;
+  night(): boolean;
   version(): string;
 }
 const n = (window as unknown as { StarkNative?: Bridge }).StarkNative;
@@ -36,5 +37,6 @@ export const native = {
     a.download = name;
     a.click();
   },
+  night: () => n?.night() ?? matchMedia('(prefers-color-scheme: dark)').matches,
   version: () => n?.version() ?? 'web',
 };
