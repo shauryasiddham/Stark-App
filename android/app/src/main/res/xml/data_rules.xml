@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nothing goes to the cloud. Moving to a new phone by cable or Wi-Fi still brings your streak along. -->
+<data-extraction-rules>
+    <cloud-backup><exclude domain="root" path="." /><exclude domain="file" path="." /><exclude domain="sharedpref" path="." /><exclude domain="database" path="." /></cloud-backup>
+    <device-transfer><include domain="file" path="stark.json" /></device-transfer>
+</data-extraction-rules>

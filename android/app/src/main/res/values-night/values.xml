@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="paper">#171513</color><color name="ink">#F1EBE1</color><color name="ink_soft">#C2B9AB</color><color name="accent">#E07A55</color>
+    <style name="Stark" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:windowSplashScreenBackground">@color/paper</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/clay</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_fore</item>
+    </style>
+</resources>

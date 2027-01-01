@@ -1,0 +1,14 @@
+node_modules/
+.gradle/
+.kotlin/
+build/
+local.properties
+.idea/
+.DS_Store
+# built from web/ and tutor/page.html
+android/app/src/main/assets/web/
+tutor/out/
+# Signing keys must never be committed
+*.jks
+*.keystore
+keystore*.txt

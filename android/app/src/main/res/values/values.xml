@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="paper">#F4EFE6</color><color name="ink">#1F1C18</color><color name="ink_soft">#57504A</color><color name="accent">#B94E28</color><color name="clay">#B94E28</color>
+    <string name="widget_about">Today’s question and your streak</string>
+    <string name="widget_start">Stark</string>
+    <string name="widget_sample">Do you know how a zip works?</string>
+    <style name="Stark" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:windowSplashScreenBackground">@color/paper</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/clay</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_fore</item>
+    </style>
+</resources>

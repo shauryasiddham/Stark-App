@@ -1,0 +1,72 @@
+// Uses the installed app on an emulator: node scripts/phone.mjs <apk> <out dir>
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+const { _android } = createRequire(import.meta.url)('playwright-core');
+const [apk, out] = process.argv.slice(2), PKG = 'app.stark.debug', bad = [];
+mkdirSync(out, { recursive: true });
+const adb = (...a) => execFileSync('adb', a, { maxBuffer: 64e6 }), sh = (c) => adb('shell', c).toString().trim();
+const nap = (ms) => new Promise((r) => setTimeout(r, ms));
+const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) bad.push(what); };
+let n = 0;
+const shot = async (name, wait = 1200) => { await nap(wait); writeFileSync(`${out}/${String(++n).padStart(2, '0')}-${name}.png`, adb('exec-out', 'screencap', '-p')); };
+const until = async (f, s = 30) => { for (let i = 0; i < s; i++) { if (await f()) return true; await nap(1000); } return false; };
+const front = () => sh('dumpsys activity activities | grep -m1 topResumedActivity');
+const notes = () => sh('dumpsys notification --noredact');
+const open = async () => { sh(`am start -W -n ${PKG}/app.stark.MainActivity`); const [d] = await _android.devices(); const v = await d.webView({ pkg: PKG }, { timeout: 60000 }); const p = await v.page(); p.setDefaultTimeout(40000); p.on('pageerror', (e) => bad.push(`page: ${e.message}`)); return p; };
+const tap = (p, name) => p.getByRole('button', { name }).first().click();
+
+adb('logcat', '-c');
+adb('install', '-r', '-g', apk); // -g: notifications allowed, as if you'd tapped Allow
+let p = await open();
+await p.waitForSelector('canvas'); await shot('welcome', 3000);
+const px = await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--top'));
+check(parseFloat(px) > 10, `text stays clear of the status bar (${px})`);
+check(await p.evaluate(() => fetch('https://example.com').then(() => false, () => true)), 'the app itself has no internet');
+await tap(p, 'Sounds fair'); await shot('reminders');
+await p.getByRole('button', { name: 'Start' }).click(); await p.waitForSelector('canvas'); await shot('today', 3000);
+
+await tap(p, 'Start, about'); await p.getByRole('radio', { name: /^6/ }).click(); await tap(p, 'Prove it');
+await p.locator('#explain').tap(); await p.locator('#explain').fill('The slider pushes the sides together so the teeth lock.'); await shot('explain', 2500);
+const fits = await p.evaluate(() => { const b = document.querySelector('.foot .btn').getBoundingClientRect(); return b.bottom <= innerHeight + 1; });
+check(fits, 'the keyboard doesn’t cover the button');
+await tap(p, 'Show me how'); await p.waitForSelector('canvas'); await shot('explore', 4000);
+for (let i = 0; i < 3; i++) await p.getByRole('button', { name: 'Next', exact: true }).click();
+await shot('explore-last', 4000);
+await tap(p, 'Compare'); await p.getByRole('checkbox').first().click(); await shot('compare');
+await tap(p, 'I had 1'); await p.getByRole('radio', { name: /^2/ }).click(); await tap(p, 'Be honest');
+// stop the app dead halfway: the work must survive
+await nap(1500); sh(`am force-stop ${PKG}`); await nap(1500);
+p = await open(); await tap(p, 'Carry on'); await p.locator('.opt').first().waitFor(); check(true, 'killed halfway, nothing lost');
+sh('input keyevent BACK'); await nap(800); check(await p.getByRole('radio').count() === 7, 'back goes one step back'); await tap(p, 'Be honest');
+
+// leave it unfinished and wait for a real reminder
+const due = sh("date -d @$(( $(date +%s) + 130 )) +%H:%M");
+await tap(p, 'Close'); await tap(p, 'You'); await tap(p, 'Settings'); await p.getByLabel('Ride home time').fill(due); await shot('settings');
+await nap(1200); check(new RegExp(`${PKG}`).test(sh('dumpsys alarm | grep -A3 "RTC_WAKEUP.*stark"')), 'the alarm is set');
+sh('input keyevent HOME'); await nap(500); sh(`am kill ${PKG}`);
+check(await until(() => /Do you know how a zip works/.test(notes()), 220), `the ${due} reminder arrived with Stark closed`);
+sh('cmd statusbar expand-notifications'); await shot('reminder', 2000); sh('cmd statusbar collapse');
+
+// alarms come back after a restart
+adb('root'); await nap(3000); adb('wait-for-device');
+sh(`am force-stop ${PKG}`); await nap(1000);
+const gone = !/RTC_WAKEUP.*stark/.test(sh('dumpsys alarm'));
+sh(`am broadcast --include-stopped-packages -a android.intent.action.BOOT_COMPLETED -n ${PKG}/app.stark.WakeReceiver`); await nap(3000);
+check(gone && /RTC_WAKEUP.*stark/.test(sh('dumpsys alarm')), 'reminders come back after a restart');
+
+// finish, and today’s reminders must go quiet
+p = await open(); await tap(p, 'Carry on'); await p.locator('.opt').nth(1).click(); await tap(p, 'Continue'); await p.locator('#idea').fill('An idea'); await tap(p, 'Save it'); await shot('done', 2000);
+sh('input keyevent BACK'); await p.waitForSelector('canvas'); await shot('today-done', 3000);
+sh(`am broadcast -n ${PKG}/app.stark.ReminderReceiver --es kind slot`); await nap(2500);
+check(!/Do you know how/.test(sh(`dumpsys notification --noredact | grep "android.title"`) || ''), 'no reminder once today is done');
+
+sh('cmd uimode night yes'); await nap(3000); p = await open(); await p.waitForSelector('.tabs'); await shot('dark', 3500);
+
+await tap(p, 'You'); await tap(p, 'Settings'); await tap(p, 'Open your tutor');
+check(await until(() => !front().includes(`${PKG}/app.stark.MainActivity`), 15), `the tutor opens outside Stark (${front().slice(-70)})`); await shot('tutor', 4000);
+sh('input keyevent BACK'); await nap(1500);
+const log = adb('logcat', '-d', '-b', 'crash').toString();
+check(!log.includes('app.stark'), 'no crashes'); if (log.includes('app.stark')) console.log(log.slice(0, 4000));
+console.log(bad.length ? `\nPROBLEMS\n${bad.join('\n')}` : '\nall good');
+process.exit(bad.length ? 1 : 0);

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stark tutor</title>
+<meta name="claude:search" content="A chat tutor that helps you find out what you don't really understand about everyday things, such as zips, fridges, banks and traffic jams. Pick a topic or name your own, ask questions, or paste your own explanation to have it marked step by step. Warm paper look with a clay accent; dark at night. Companion page to the Stark daily learning app.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..700,0..100,0..1;1,9..144,400..700,0..100,0..1&family=Inter:wght@400..700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f4efe6;--surface:#fbf8f2;--surface-2:#f0e9dc;--ink:#1f1c18;--ink-2:#57504a;--ink-3:#766e63;--line:#dfd5c4;--accent:#b94e28;--soft:#f4dfd3;--on:#fffaf5}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#171513;--surface:#211e1b;--surface-2:#2a2622;--ink:#f1ebe1;--ink-2:#c2b9ab;--ink-3:#9d9487;--line:#3b352f;--accent:#e07a55;--soft:#3d2a21;--on:#1b1411}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#171513;--surface:#211e1b;--surface-2:#2a2622;--ink:#f1ebe1;--ink-2:#c2b9ab;--ink-3:#9d9487;--line:#3b352f;--accent:#e07a55;--soft:#3d2a21;--on:#1b1411}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh}
+header,main,form{width:100%;max-width:700px;margin:0 auto;padding-inline:18px}
+header{display:flex;gap:10px;align-items:center;padding-block:12px 8px}
+button,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+select{flex:1;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:0 12px;font-weight:600;text-overflow:ellipsis}
+.plain{min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:0 14px;font-weight:600}
+main{flex:1;overflow-y:auto;padding-block:10px 20px}
+h1{font:500 clamp(30px,8.5vw,42px)/1.07 Fraunces,Georgia,serif;letter-spacing:-.025em;margin:8px 0 10px;text-wrap:balance}
+h1 em{color:var(--accent);font-variation-settings:'SOFT' 100,'WONK' 1}
+p{margin:0 0 10px}
+.soft{color:var(--ink-2)}
+#ideas{display:grid;gap:8px;margin-top:16px}
+#ideas button{text-align:start;min-height:50px;padding:11px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.me{margin:18px 0 14px auto;width:fit-content;max-width:88%;background:var(--soft);border-radius:18px 18px 5px 18px;padding:10px 15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.it{overflow-wrap:anywhere;margin-bottom:14px}
+.it ul,.it ol{margin:0 0 10px;padding-inline-start:22px}.it li{margin-bottom:5px}
+.it.wait{color:var(--ink-3)}
+.src{font-size:14px;display:grid;gap:4px;border-top:1px solid var(--line);padding-top:10px}.src a{color:var(--accent)}
+.bad{background:var(--surface-2);border-radius:14px;padding:12px 15px}
+.bad button{margin-top:8px}
+form{padding-block:10px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg)}
+.box{display:flex;align-items:flex-end;gap:8px;border:1px solid var(--line);border-radius:20px;background:var(--surface);padding:6px}
+.box:focus-within{border-color:var(--accent)}
+textarea{flex:1;border:0;background:none;outline:0;resize:none;padding:10px 12px;max-height:38vh;min-height:44px;line-height:1.5}
+textarea::placeholder{color:var(--ink-3)}
+#go{min-height:44px;border:0;border-radius:14px;background:var(--accent);color:var(--on);font-weight:650;padding:0 18px}
+#go:disabled{opacity:.45}
+label{display:flex;align-items:center;gap:9px;min-height:44px;font-size:14px;color:var(--ink-2);width:fit-content;padding:0 6px}
+input[type=checkbox]{width:19px;height:19px;accent-color:var(--accent)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><select id="topic" aria-label="Topic"></select><button class="plain" id="new" type="button" hidden>New chat</button></header>
+<main id="main"><section id="intro"><h1 id="title"></h1><p class="soft" id="lede"></p><div id="ideas"></div></section><div id="chat" aria-live="polite"></div></main>
+<form id="form"><div class="box"><textarea id="text" rows="1" aria-label="Your message"></textarea><button id="go">Ask</button></div><label id="webrow" hidden><input type="checkbox" id="web">Check it on the web (slower)</label></form>
+<script type="application/json" id="data">__TOPICS__</script>
+<script type="module">
+const $ = (id) => document.getElementById(id), TOPICS = JSON.parse($('data').textContent);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+
+const RULES = `You are the tutor inside Stark, an app that cures the "illusion of explanatory depth": people feel they understand everyday things until they have to explain them.
+You are talking to a curious teenager. This is for real life, not for school.
+How to teach:
+- Give the real mechanism: what pushes, pulls, blocks or causes what, in order. Never stop at a name ("it uses electromagnetism" explains nothing).
+- Use plain words and one concrete example. Use metric units.
+- Be direct and honest. If they are wrong, say so and say exactly where. Don't flatter.
+- Say when something is simplified, uncertain or still debated. Never make up a fact, number or source.
+- Keep it short enough for a phone: usually under 170 words. Use short paragraphs, **bold** for key words, and a list only for real steps. No headings, tables or LaTeX.
+- When it helps, end with one short question that makes them predict or explain something. Not every time.`;
+
+let topic = null, mode = 'topic', turns = [], busy = null;
+const context = () => topic ? `\n\nThe topic is ${topic.name}: ${topic.ask}.\nWhat the app taught them:\n${topic.steps.map((s) => `- ${s}`).join('\n')}\nA full explanation includes:\n${topic.points.map((p, i) => `${i + 1}. ${p}`).join('\n')}${topic.fine ? `\nKnown simplification: ${topic.fine}` : ''}\nIf the app's text is wrong or misleading, say so.` : '\n\nNo topic is chosen. If they only name an object or idea, first ask them to explain how it works in their own words, then find the gap.';
+const CHECK = `\n\nTheir first message is their own explanation, written from memory. Mark it strictly against the numbered list. For each point, write one line: its number, then **Had it**, **Partly** or **Missing**, then a few words on why, quoting them where you can. "They probably meant it" is not enough. Then say how many they had out of the total, and explain the single most important gap in two or three sentences. Point out anything they said that is false. After that, tutor normally.`;
+
+const sampleReady = window.claude?.use ? window.claude.use('sample') : Promise.resolve(null);
+sampleReady.then(async (s) => { if (s && (await s.limits().catch(() => null))?.webSearch) $('webrow').hidden = false; });
+
+/** Claude's small markdown, built as elements so nothing in an answer can become code. */
+function write(box, text) {
+  box.replaceChildren();
+  let list = null;
+  const words = (to, line) => line.split(/\*\*(.+?)\*\*/g).forEach((x, i) => x && to.append(i % 2 ? el('strong', '', x) : x));
+  for (const raw of text.split('\n')) {
+    const line = raw.trim(), m = line.match(/^(?:([-*•])|(\d+)[.)])\s+(.*)/);
+    if (!line) { continue; }
+    if (m) {
+      const tag = m[2] ? 'OL' : 'UL';
+      if (list?.tagName !== tag) { list = el(tag); if (m[2]) list.start = Number(m[2]); box.append(list); }
+      const li = el('li'); words(li, m[3]); list.append(li);
+    } else { list = null; const p = el('p'); words(p, line.replace(/^#+\s*/, '')); box.append(p); }
+  }
+}
+function problem(e) {
+  const c = e?.code;
+  if (c === 'rate_limited') return e.reason === 'usage_limit' ? 'You’ve reached your Claude limit for now. It comes back by itself.' : 'Too many questions at once. Wait a minute, then try again.';
+  if (c === 'not_granted') return 'Claude needs your permission to answer here. Reload the page and allow it when asked.';
+  if (c === 'session_expired') return 'You’ve been signed out of Claude. Sign in again, then try once more.';
+  if (c === 'refused') return 'Claude couldn’t answer that one. Try asking it another way.';
+  if (c === 'prompt_too_large') return 'This chat got too long. Start a new one.';
+  if (c === 'none') return 'Claude isn’t available on this page right now. Check that you’re signed in to Claude, then reload.';
+  return `Claude couldn’t be reached, or stopped partway. Check your connection and try again.${c ? ` (${c})` : ''}`;
+}
+const fit = () => { const t = $('text'); t.style.height = 'auto'; t.style.height = `${t.scrollHeight}px`; $('go').disabled = !busy && !t.value.trim(); };
+const end = () => { $('main').scrollTop = $('main').scrollHeight; };
+
+function show() {
+  const q = mode === 'check' ? null : topic?.more ?? ['How does a microwave heat food but not the plate?', 'Why do escalator handrails move at a different speed?', 'How does a tap card pay without a battery?'];
+  $('intro').hidden = !!turns.length; $('new').hidden = !turns.length;
+  $('topic').value = topic?.id ?? '';
+  const h = $('title'); h.replaceChildren();
+  if (mode === 'check') { h.append('Paste it. I’ll be ', el('em', '', 'strict.')); $('lede').textContent = `Hold the box below and tap Paste. You’ll get each step of ${topic.ask} marked as had, partly or missing.`; }
+  else if (topic) { h.append('Still curious about ', el('em', '', `${topic.ask}?`)); $('lede').textContent = 'Ask anything, or say how you think it works and have the gaps found.'; }
+  else { h.append('What do you ', el('em', '', 'think'), ' you understand?'); $('lede').textContent = 'Pick a topic above, or name anything around you. A fan, a tap, a train, inflation.'; }
+  $('ideas').replaceChildren(...(q ?? []).map((x) => { const b = el('button', '', x); b.type = 'button'; b.onclick = () => ask(x); return b; }));
+  $('text').placeholder = mode === 'check' && !turns.length ? 'Your explanation' : turns.length ? 'Ask a follow-up' : 'Ask, or explain it yourself';
+  $('go').textContent = busy ? 'Stop' : mode === 'check' && !turns.length ? 'Mark it' : 'Ask';
+  fit();
+}
+function reset(t, m = 'topic') { busy?.abort(); busy = null; topic = t; mode = m; turns = []; $('chat').replaceChildren(); show(); }
+
+async function ask(text) {
+  if (busy) return;
+  text = text.replace(/^Stark check:.*\n+/, '').trim();
+  if (!text) return;
+  turns.push({ role: 'user', content: text });
+  $('text').value = '';
+  $('chat').append(el('div', 'me', text));
+  await answer();
+}
+async function answer() {
+  const mine = (busy = new AbortController()), box = el('div', 'it wait', 'Thinking…');
+  $('chat').append(box); show(); end();
+  let got = '';
+  try {
+    const sample = await sampleReady;
+    if (!sample) throw { code: 'none' };
+    const webSearch = !$('webrow').hidden && $('web').checked;
+    const [first, ...rest] = turns;
+    const r = await sample([{ role: 'user', content: `${RULES}${context()}${mode === 'check' ? CHECK : ''}\n\nTheir first message:\n${first.content}` }, ...rest], {
+      signal: mine.signal, cache: false, modelTier: 'default', ...(webSearch ? { webSearch: true } : {}),
+      onText: ({ text }) => { if (busy !== mine) return; const near = $('main').scrollHeight - $('main').scrollTop - $('main').clientHeight < 90; got = text; box.className = 'it'; write(box, text); if (near) end(); },
+    });
+    if (busy !== mine) return;
+    got = r.text; box.className = 'it'; write(box, got);
+    if (r.truncated) box.append(el('p', 'soft', 'The answer was cut off. Ask for the rest.'));
+    const links = (r.sources ?? []).filter((s) => /^https?:\/\//.test(s.url)).slice(0, 5);
+    if (links.length) { const d = el('div', 'src'); links.forEach((s) => { const a = el('a', '', s.title || s.url); a.href = s.url; a.rel = 'noreferrer'; d.append(a); }); box.append(d); }
+    turns.push({ role: 'assistant', content: got });
+  } catch (e) {
+    if (busy !== mine) return;
+    if (mine.signal.aborted && got && got !== 'Thinking...') { turns.push({ role: 'assistant', content: got }); }
+    else if (mine.signal.aborted) { box.remove(); $('text').value = turns.pop().content; $('chat').lastElementChild?.remove(); }
+    else {
+      box.className = 'it bad'; box.textContent = problem(e);
+      const b = el('button', 'plain', 'Try again'); b.type = 'button'; b.style.display = 'block'; b.onclick = () => { if (!busy) { box.remove(); answer(); } }; box.append(b);
+      // a new question after a failure replaces the one that failed
+    }
+  }
+  busy = null; show();
+}
+
+$('topic').append(new Option('Anything at all', ''), ...TOPICS.map((t) => new Option(t.name, t.id)));
+$('topic').onchange = (e) => { const id = e.target.value; if (id) location.hash = `topic-${id}`; else location.hash = 'start'; };
+$('new').onclick = () => reset(topic);
+$('text').oninput = fit;
+$('form').onsubmit = (e) => {
+  e.preventDefault();
+  if (busy) return busy.abort();
+  if (turns.at(-1)?.role === 'user') { turns.pop(); $('chat').lastElementChild?.remove(); $('chat').lastElementChild?.remove(); }
+  ask($('text').value);
+};
+function route() {
+  const m = location.hash.match(/^#(topic|check|q[1-3])-([a-z0-9]+)$/), t = m && TOPICS.find((x) => x.id === m[2]);
+  reset(t ?? null, t && m[1] === 'check' ? 'check' : 'topic');
+  // a question chosen in the app is ready to send
+  if (t && m[1][0] === 'q') { $('text').value = t.more[m[1][1] - 1] ?? ''; fit(); }
+}
+addEventListener('hashchange', route);
+const begin = (was) => { route(); if (was?.turns?.length) { topic = TOPICS.find((t) => t.id === was.id) ?? null; mode = was.mode; turns = was.turns; for (const x of turns) { const b = el('div', x.role === 'user' ? 'me' : 'it', x.role === 'user' ? x.content : ''); if (x.role !== 'user') write(b, x.content); $('chat').append(b); } } if (was?.text) $('text').value = was.text; show(); };
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({ id: topic?.id, mode, turns: turns.at(-1)?.role === 'user' ? turns.slice(0, -1) : turns, text: $('text').value }));
+if (hot?.ready) hot.ready(begin); else begin(hot?.data);
+</script>
+</body>
+</html>
