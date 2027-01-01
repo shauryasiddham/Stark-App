@@ -107,6 +107,7 @@ export class Stage {
     if (!w || !h) return;
     this.renderer.setSize(w, h);
     this.camera.aspect = w / h;
+    this.camera.setViewOffset(w, h, 0, 16, w, h); // sit a little high, clear of the readout at the bottom
     this.camera.updateProjectionMatrix();
     if (this.cam && !this.touched) this.look(this.cam, true);
     if (this.gone) this.renderer.render(this.scene, this.camera);

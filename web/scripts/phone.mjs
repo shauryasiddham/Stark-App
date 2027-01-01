@@ -55,9 +55,10 @@ sh('cmd statusbar expand-notifications'); await shot('reminder', 2000); sh('cmd 
 // alarms come back after a restart
 adb('root'); await nap(3000); adb('wait-for-device');
 sh(`am force-stop ${PKG}`); await nap(1000);
-const gone = !/RTC_WAKEUP.*stark/.test(sh('dumpsys alarm'));
+const alarms = () => Number(sh(`dumpsys alarm | grep -c 'Alarm{.*${PKG}' || true`));
+const before = alarms();
 sh(`am broadcast --include-stopped-packages -a android.intent.action.BOOT_COMPLETED -n ${PKG}/app.stark.WakeReceiver`); await nap(3000);
-check(gone && /RTC_WAKEUP.*stark/.test(sh('dumpsys alarm')), 'reminders come back after a restart');
+check(before === 0 && alarms() >= 2, `reminders come back after a restart (${before} alarms, then ${alarms()})`);
 
 // finish, and today’s reminders must go quiet
 p = await open(); await tap(p, 'Carry on'); await p.locator('.opt').nth(1).click(); await tap(p, 'Continue'); await p.locator('#idea').fill('An idea'); await tap(p, 'Save it'); await shot('done', 2000);
@@ -65,7 +66,7 @@ sh('input keyevent BACK'); await p.waitForSelector('canvas'); await shot('today-
 sh(`am broadcast -n ${PKG}/app.stark.ReminderReceiver --es kind slot`); await nap(2500);
 check(!/Do you know how/.test(sh(`dumpsys notification --noredact | grep "android.title"`) || ''), 'no reminder once today is done');
 
-sh('cmd uimode night yes'); await nap(3000); p = await open(); await p.waitForSelector('.tabs'); await shot('dark', 3500);
+sh(`am force-stop ${PKG}`); sh('cmd uimode night yes'); await nap(3000); p = await open(); await p.waitForSelector('.tabs'); await shot('dark', 3500);
 
 await tap(p, 'You'); await tap(p, 'Settings'); await tap(p, 'Open your tutor');
 check(await until(() => !front().includes(`${PKG}/app.stark.MainActivity`), 15), `the tutor opens outside Stark (${front().slice(-70)})`); await shot('tutor', 4000);

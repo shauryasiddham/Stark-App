@@ -72,7 +72,7 @@ export const dslr: Build = ({ root, part }) => {
   const up = curve([[-3.6, 0, 0], [-0.0, 0, 0], [0.1, 0.1, 0], [0.1, 1.5, 0], [0.0, 1.75, 0], [0.5, 1.5, 0], [1.9, 1.5, 0]], false, 0.05), on = curve([[-3.6, 0, 0], [1.3, -0.05, 0]]);
   const light = beads(150, 0.045, mat('#f4b942', { glow: 0.9 }));
   root.add(part(light.mesh, 'Light', 'Watch where it goes before and during the photo.'));
-  root.add(label('Your eye', [2.35, 1.95, 0], 0.27));
+  root.add(label('Your eye', [1.85, 2.0, 0], 0.27));
   let f = 0;
   return {
     init: { shot: 0, ap: 0.75 },
