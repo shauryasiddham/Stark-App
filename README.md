@@ -6,7 +6,7 @@ People feel they know how a zip, a fridge or a bank works until someone asks the
 
 1. **Rate** how well you understand something, 1 to 7
 2. **Explain** it, every step, in your own words
-3. **Explore** a 3D model: turn it, tap parts, push the sliders until it breaks
+3. **Explore** a 3D model: tap a line of the explanation to watch it happen, turn it, push the sliders until it breaks
 4. **Compare** your explanation with the five steps it needed
 5. **Rate again**, honestly, and see the gap
 6. **Use it** on a new problem
@@ -33,6 +33,12 @@ cd web && npm install && npm run dev
 
 ```bash
 cd web && npm test && npm run build && node scripts/tutor.mjs
+```
+
+Themes are in `web/src/data/themes.ts` and `web/src/styles/themes.css`. Lessons are in `web/src/data/`. With `npm run dev -- --port 5199` running, this draws what every line of every lesson shows:
+
+```bash
+cd web && node scripts/lines.mjs shots
 ```
 
 ```bash

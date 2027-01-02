@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { dayKey } from './dates';
 import { fresh, parse, plan, roll, type State } from './logic';
 import { native } from './native';
@@ -31,10 +31,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const timer = setInterval(check, 60_000);
     return () => { m.removeEventListener('change', on); document.removeEventListener('visibilitychange', check); window.removeEventListener('stark-back', back); clearInterval(timer); };
   }, []);
-  useEffect(() => {
-    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-    native.bars(dark);
-  }, [dark]);
+  const look = dark ? s.settings.night : s.settings.day;
+  useLayoutEffect(() => {
+    const e = document.documentElement;
+    e.dataset.theme = look;
+    e.toggleAttribute('data-dark', dark);
+    native.bars(dark, getComputedStyle(e).getPropertyValue('--bg').trim());
+  }, [dark, look]);
   useEffect(() => {
     native.save(JSON.stringify(s));
     native.plan(plan(s, today));

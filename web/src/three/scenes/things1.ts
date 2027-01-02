@@ -3,61 +3,71 @@ import { globe, place } from '../globe';
 
 /* ---------------------------------------------------------------- zip */
 export const zip: Build = ({ root, part }) => {
-  const N = 17, GAP = 0.3, Y0 = -2.5;
-  const brass = metal(C.brass, 0.3), cloth = mat('#34557c', { rough: 0.95, double: true });
-  const spread = (d: number) => (d <= 0 ? 0 : Math.min(1.5, 0.16 * d * d + 0.28 * d));
-  const teeth: { g: THREE.Group; side: number; y: number }[] = [];
-  const all = part(group(), 'Teeth', 'Each tooth has a bump on top and a hollow underneath. Left and right teeth are offset by half a step, so each bump sits in the hollow of the tooth above it.');
-  root.add(all);
-  for (const side of [-1, 1]) for (let i = 0; i < N; i++) {
-    const g = group();
-    g.add(box(0.5, 0.15, 0.34, brass, [side * 0.16, 0, 0], undefined, 0.04));
-    g.add(ball(0.075, brass, [-side * 0.02, 0.085, 0], 16));
-    g.add(box(0.16, 0.2, 0.44, brass, [side * 0.42, 0, 0], undefined, 0.05));
-    all.add(g);
-    teeth.push({ g, side, y: Y0 + i * GAP + (side > 0 ? GAP / 2 : 0) });
-  }
+  // teeth are cut like jigsaw pieces, so the bump and the hollow show from the front
+  const N = 10, GAP = 0.52, Y0 = -2.45, EDGE = 0.55, THICK = 0.235, BUMP = 0.095;
+  const spread = (d: number) => (d <= 0 ? 0 : Math.min(1.5, 0.2 * d * d + 0.55 * d)), lean = (d: number) => (d <= 0 ? 0 : Math.min(0.5, 0.4 * d + 0.3) * clamp(d * 5));
+  const cloth = mat('#34557c', { rough: 0.95, double: true }), shell = mat('#d8dadd', { metal: 0.9, rough: 0.2, opacity: 1 });
+  const solid = (s: THREE.Shape, depth: number, m: THREE.Material, bevel = 0.02) => { const e = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2, curveSegments: 14 }); e.translate(0, 0, -depth / 2); return geo(e, m); };
+  const rows = [-1, 1].map((side) => {
+    const left = side < 0, m = metal(left ? C.brass : '#c3cad3', 0.32), row = part(group(), left ? 'Left teeth' : 'Right teeth', `Fixed to the ${left ? 'left' : 'right'} strip of cloth. Each one has a bump on top and a hollow underneath.`);
+    // drawn from the cloth inwards, then turned round for the right-hand side
+    const s = new THREE.Shape(), h = THICK / 2, tip = EDGE + 0.17, r = BUMP + 0.018;
+    s.moveTo(-0.1, -h); s.lineTo(EDGE - r, -h); s.absarc(EDGE, -h, r, Math.PI, 0, true); s.lineTo(tip - 0.02, -h); s.lineTo(tip, -h + 0.04); s.lineTo(tip, h - 0.04); s.lineTo(tip - 0.02, h); s.lineTo(-0.1, h); s.closePath();
+    const body = solid(s, 0.3, m, 0.008).geometry, dome = new THREE.CylinderGeometry(BUMP, BUMP, 0.3, 24, 1, false, -Math.PI / 2, Math.PI); dome.rotateX(Math.PI / 2); dome.rotateZ(Math.PI);
+    return { side, row, body, dome, m };
+  });
+  const bumps = part(group(), 'Bumps', 'The round part on top of every tooth. It fits into the hollow of the tooth above.'), bumpMat = [mat('#f0a04b', { metal: 0.5, rough: 0.35 }), mat('#f0a04b', { metal: 0.5, rough: 0.35 })];
+  root.add(...rows.map((r) => r.row), bumps);
+  const teeth = rows.flatMap(({ side, row, body, dome, m }, k) => Array.from({ length: N }, (_, i) => {
+    const a = group(), b = group(), t = geo(body, m), u = geo(dome, bumpMat[k]);
+    if (side > 0) { t.scale.x = -1; (t.material as THREE.Material).side = THREE.DoubleSide; }
+    u.position.set(-side * EDGE, THICK / 2 - 0.005, 0);
+    a.add(t); b.add(u); row.add(a); bumps.add(b);
+    return { a, b, side, y: Y0 + i * GAP + (side > 0 ? GAP / 2 : 0) };
+  }));
   const tapes = [-1, 1].map((side) => {
-    const p = new THREE.PlaneGeometry(1.1, 5.5, 1, 50);
-    const m = part(geo(p, cloth), 'Cloth tape', 'Flexible fabric. Because it bends, teeth can be fed in one at a time at an angle, which is the only way they fit together.');
+    const p = new THREE.PlaneGeometry(1.1, 5.7, 1, 60);
+    const m = part(geo(p, cloth), 'Cloth tape', 'Flexible fabric. Because it bends, each tooth can swing in at an angle, and that’s the only way they fit together.');
     root.add(m);
     return { side, p, m };
   });
-  const s = group();
+  const s = group(), slide = part(group(), 'Slider', 'It has no moving parts inside. It’s just a Y-shaped tunnel: two lanes at the top, one at the bottom.');
   root.add(s);
-  const shell = metal('#d8dadd', 0.2), clear = glass('#e8eef5', 0.25);
-  const plates = [0.34, -0.34].map((z) => box(1.25, 1.15, 0.12, shell, [0, 0.1, z], undefined, 0.05));
-  const slide = part(group(), 'Slider', 'It has no moving parts inside. It’s just a Y-shaped channel: two lanes at the top, one at the bottom.');
-  slide.add(...plates, box(0.12, 0.8, 0.7, shell, [-0.62, -0.1, 0]), box(0.12, 0.8, 0.7, shell, [0.62, -0.1, 0]));
-  const wedge = part(box(0.2, 0.5, 0.6, mat(C.clay, { rough: 0.35 }), [0, 0.5, 0], undefined, 0.08), 'The wedge', 'This post in the middle pushes the teeth apart when you pull down. It does the unzipping.');
-  const tab = part(group([0, 0.2, 0.46]), 'Pull tab', 'A handle. On many zips it also drops a small pin between the teeth, so the slider can’t creep open.');
+  const plate = new THREE.Shape(); plate.moveTo(-0.76, -0.55); plate.lineTo(0.76, -0.55); plate.lineTo(0.78, 0); plate.lineTo(1.26, 0.72); plate.lineTo(-1.26, 0.72); plate.lineTo(-0.78, 0); plate.closePath();
+  const wall = (side: number, z: number) => { const w = new THREE.Shape(), x = (n: number) => side * n; w.moveTo(x(0.66), -0.55); w.lineTo(x(0.76), -0.55); w.lineTo(x(0.78), 0); w.lineTo(x(1.26), 0.72); w.lineTo(x(1.15), 0.72); w.lineTo(x(0.67), 0); w.closePath(); const o = solid(w, 0.14, shell, 0); o.position.z = z; return o; };
+  for (const z of [0.37, -0.37]) { const o = solid(plate, 0.07, shell); o.position.z = z; slide.add(o); }
+  for (const side of [-1, 1]) for (const z of [0.25, -0.25]) slide.add(wall(side, z));
+  const post = new THREE.Shape(); post.moveTo(0, 0.24); post.lineTo(0.2, 0.68); post.lineTo(-0.2, 0.68); post.closePath();
+  const wedge = part(solid(post, 0.56, mat('#e4572e', { rough: 0.35 }), 0.03), 'The wedge', 'This post in the middle pushes the teeth apart when you pull down. It does the unzipping.');
+  const tab = part(group([0, 0.3, 0.5]), 'Pull tab', 'A handle. On many zips it also drops a small pin between the teeth, so the slider can’t creep open.');
   tab.add(torus(0.16, 0.045, shell, [0, 0, 0.04], [0, Math.PI / 2, 0]), box(0.34, 1.0, 0.07, shell, [0, -0.62, 0.1], undefined, 0.06));
   s.add(slide, wedge, tab);
+  const locked = (pull: number) => { const sy = lerp(-2.1, 2.1, pull); return teeth.filter((k) => k.y <= sy).length; };
   return {
-    init: { pull: 0.55, xray: 0 },
-    controls: [slider('pull', 'Pull the slider', 0, 1, 0.005), toggle('xray', 'See inside the slider')],
+    init: { pull: 0.55, xray: 0, tug: 0 },
+    controls: [slider('pull', 'Pull the slider', 0, 1, 0.005), slider('tug', 'Pull the two sides apart'), toggle('xray', 'See inside the slider')],
     tick(v, t) {
-      const sy = lerp(-2.1, 2.1, v.pull);
+      const sy = lerp(-2.1, 2.1, v.pull), strain = v.tug * (0.016 + Math.sin(t * 26) * 0.003);
       s.position.y = sy;
       tab.rotation.x = -0.12 + Math.sin(t * 1.4) * 0.03;
-      for (const p of plates) { p.material = v.xray > 0.5 ? clear : shell; p.castShadow = v.xray < 0.5; }
+      shell.opacity = lerp(1, 0.16, clamp(v.xray)); shell.depthWrite = v.xray < 0.5; shell.transparent = v.xray > 0.01;
+      tab.visible = v.xray < 0.9;
+      slide.traverse((o) => (o.castShadow = v.xray < 0.5));
       for (const k of teeth) {
-        const d = k.y - sy;
-        const x = spread(d);
-        k.g.position.set(k.side * (0.07 + x), k.y, 0);
-        k.g.rotation.z = -k.side * clamp(0.32 * d + 0.28, 0, 0.5) * (d > 0 ? 1 : 0);
+        const d = k.y - sy, x = k.side * (EDGE + spread(d) + strain);
+        for (const g of [k.a, k.b]) { g.position.set(x, k.y, 0); g.rotation.z = -k.side * lean(d); }
       }
       for (const { side, p } of tapes) {
         const a = p.attributes.position;
         for (let i = 0; i < a.count; i++) {
-          const y = a.getY(i), x = 0.55 + spread(y - sy);
-          a.setXYZ(i, side * (i % 2 ? x + 1.05 : x), y, -0.02);
+          const y = a.getY(i), x = 0.56 + spread(y - sy) + strain;
+          a.setXYZ(i, side * (i % 2 ? x + 1.0 + v.tug * 0.12 : x), y, -0.02);
         }
         a.needsUpdate = true;
         p.computeVertexNormals();
       }
     },
-    readout: (v) => `${Math.round(clamp(v.pull) * N * 2)} of ${N * 2} teeth locked`,
+    readout: (v) => (v.tug > 0.3 ? 'You’re pulling hard, and the locked teeth don’t move' : `${locked(v.pull)} of ${N * 2} teeth locked`),
   };
 };
 

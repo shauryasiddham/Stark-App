@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { THEMES } from '../data/themes';
 import { TOPICS, answerOrder, byId } from '../data/topics';
 import { addDays, dayKey, daysBetween } from './dates';
 import { best, draft, dueList, finish, fresh, mark, nextTopic, nudge, parse, plan, review, roll, streak, type State } from './logic';
@@ -110,4 +112,36 @@ it('tells a label from an explanation', () => {
   expect(nudge('')).toContain('first');
   expect(nudge('It has teeth')).toContain('names it');
   expect(nudge('There is a slider and teeth and cloth and a tab and a stopper and some thread too')).toContain('listing parts');
+});
+
+describe('lessons', () => {
+  it('gives every topic a summary, short sentences to tap and a worked example', () => {
+    for (const t of TOPICS) {
+      expect(t.gist.length, t.id).toBeGreaterThan(60);
+      expect(t.steps.filter((x) => x.ex).length, t.id).toBeGreaterThan(0);
+      for (const x of t.steps) {
+        expect(x.say.length, `${t.id}: ${x.t}`).toBeGreaterThan(1);
+        for (const l of x.say) expect(l.x.split(' ').length, `${t.id}: ${l.x}`).toBeLessThan(46);
+      }
+    }
+  });
+});
+
+describe('themes', () => {
+  const css = ['app', 'themes'].map((f) => readFileSync(`src/styles/${f}.css`, 'utf8')).join('\n');
+  const block = (sel: string) => Object.fromEntries([...css.slice(css.indexOf(`\n${sel} {`)).split('}')[0].matchAll(/--([\w-]+): (#[0-9a-f]{3,6})/g)].map((m) => [m[1], m[2]]));
+  const lum = (h: string) => { const f = h.length === 4 ? [...h.slice(1)].map((c) => c + c) : h.slice(1).match(/../g)!; const [r, g, b] = f.map((x) => { const v = parseInt(x, 16) / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const ratio = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  it.each(THEMES.map((t) => [t.id, t.dark] as const))('%s is easy to read', (id, dark) => {
+    const c = { ...block(':root, [data-theme]'), ...(dark ? block('[data-dark]') : {}), ...block(`[data-theme='${id}']`) };
+    for (const [a, b] of [['ink', 'bg'], ['ink-2', 'surface-2'], ['ink-3', 'bg'], ['ink-3', 'surface'], ['accent', 'bg'], ['accent', 'surface'], ['accent-ink', 'accent'], ['good', 'surface'], ['bad', 'surface']]) expect(ratio(c[a], c[b]), `${a} on ${b}`).toBeGreaterThanOrEqual(4.5);
+  });
+  it('remembers picks, and ignores ones that don’t exist', () => {
+    const s = fresh();
+    s.settings = { ...s.settings, theme: 'dark', night: 'arc', day: 'sage', split: 0.7 };
+    expect(parse(JSON.stringify(s))!.settings).toMatchObject({ theme: 'dark', night: 'arc', day: 'sage', split: 0.7 });
+    const old = JSON.parse(JSON.stringify(fresh()));
+    Object.assign(old.settings, { night: 'sage', day: 'nope', split: 9 });
+    expect(parse(JSON.stringify(old))!.settings).toMatchObject({ night: 'void', day: 'mist', split: 0.5 });
+  });
 });

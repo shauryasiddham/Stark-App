@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <title>Stark tutor</title>
-<meta name="claude:search" content="A chat tutor that helps you find out what you don't really understand about everyday things, such as zips, fridges, banks and traffic jams. Pick a topic or name your own, ask questions, or paste your own explanation to have it marked step by step. Warm paper look with a clay accent; dark at night. Companion page to the Stark daily learning app.">
+<meta name="claude:search" content="A chat tutor that helps you find out what you don't really understand about everyday things, such as zips, fridges, banks and traffic jams. Pick a topic or name your own, ask questions, or paste your own explanation to have it marked step by step. Cool and plain by day; true black with an ice blue accent at night. Companion page to the Stark daily learning app.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..700,0..100,0..1;1,9..144,400..700,0..100,0..1&family=Inter:wght@400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap">
 <style>
-:root{color-scheme:light;--bg:#f4efe6;--surface:#fbf8f2;--surface-2:#f0e9dc;--ink:#1f1c18;--ink-2:#57504a;--ink-3:#766e63;--line:#dfd5c4;--accent:#b94e28;--soft:#f4dfd3;--on:#fffaf5}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#171513;--surface:#211e1b;--surface-2:#2a2622;--ink:#f1ebe1;--ink-2:#c2b9ab;--ink-3:#9d9487;--line:#3b352f;--accent:#e07a55;--soft:#3d2a21;--on:#1b1411}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#171513;--surface:#211e1b;--surface-2:#2a2622;--ink:#f1ebe1;--ink-2:#c2b9ab;--ink-3:#9d9487;--line:#3b352f;--accent:#e07a55;--soft:#3d2a21;--on:#1b1411}
+:root{color-scheme:light;--bg:#f1f5f9;--surface:#fff;--surface-2:#eaf0f6;--ink:#101a26;--ink-2:#435265;--ink-3:#5d6c80;--line:#d4dee8;--accent:#1f5fd0;--soft:#dbe7fa;--on:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#000;--surface:#0c0d0f;--surface-2:#15171a;--ink:#f4f6f8;--ink-2:#b4bac2;--ink-3:#89919b;--line:#25292e;--accent:#86ccff;--soft:#182a38;--on:#00121f}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#000;--surface:#0c0d0f;--surface-2:#15171a;--ink:#f4f6f8;--ink-2:#b4bac2;--ink-3:#89919b;--line:#25292e;--accent:#86ccff;--soft:#182a38;--on:#00121f}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh}
 header,main,form{width:100%;max-width:700px;margin:0 auto;padding-inline:18px}
 header{display:flex;gap:10px;align-items:center;padding-block:12px 8px}
 button,select,textarea{font:inherit;color:inherit}
@@ -21,8 +21,8 @@ button{cursor:pointer}
 select{flex:1;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:0 12px;font-weight:600;text-overflow:ellipsis}
 .plain{min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:0 14px;font-weight:600}
 main{flex:1;overflow-y:auto;padding-block:10px 20px}
-h1{font:500 clamp(30px,8.5vw,42px)/1.07 Fraunces,Georgia,serif;letter-spacing:-.025em;margin:8px 0 10px;text-wrap:balance}
-h1 em{color:var(--accent);font-variation-settings:'SOFT' 100,'WONK' 1}
+h1{font:500 clamp(30px,8.5vw,42px)/1.07 Geist,system-ui,sans-serif;letter-spacing:-.025em;margin:8px 0 10px;text-wrap:balance}
+h1 em{color:var(--accent);font-style:normal}
 p{margin:0 0 10px}
 .soft{color:var(--ink-2)}
 #ideas{display:grid;gap:8px;margin-top:16px}

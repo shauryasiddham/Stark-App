@@ -34,6 +34,9 @@ const fits = await p.evaluate(() => { const b = document.querySelector('.foot .b
 check(fits, 'the keyboard doesn’t cover the button');
 check(/mInputShown=true/.test(sh('dumpsys input_method | grep mInputShown')), 'the keyboard opens');
 await tap(p, 'Show me how'); await p.waitForSelector('canvas'); await shot('explore', 4000);
+await touch(p, '.lines button'); await shot('line', 2500); check(await p.locator('.lines .on').count() === 1 && await p.locator('.stage .at').count() === 1, 'tapping a line points at its part');
+const size = () => p.evaluate(() => { const d = devicePixelRatio, g = document.querySelector('.grip').getBoundingClientRect(); return [g.x + g.width / 2, g.y + g.height / 2, document.querySelector('.stage').clientHeight].map((n) => Math.round(n * d)); });
+const [gx, gy, tall] = await size(); sh(`input swipe ${gx} ${gy} ${gx} ${gy + 350} 500`); await nap(700); check((await size())[2] > tall + 200, 'dragging the handle makes the model bigger'); await shot('bigger');
 for (let i = 0; i < 3; i++) await p.getByRole('button', { name: 'Next', exact: true }).click();
 await shot('explore-last', 4000);
 sh('input swipe 300 800 800 900 400'); await nap(800); check(await p.getByRole('button', { name: 'Reset the view' }).count() === 1, 'a finger turns the model'); await touch(p, '.stage canvas'); await shot('part');
@@ -67,7 +70,7 @@ sh(`am broadcast -n ${PKG}/app.stark.ReminderReceiver --es kind slot`); await na
 check(!/Do you know how/.test(sh(`dumpsys notification --noredact | grep "android.title"`) || ''), 'no reminder once today is done');
 
 sh(`am force-stop ${PKG}`); sh('cmd uimode night yes'); await nap(3000); p = await open(); await p.waitForSelector('.tabs'); await shot('dark', 3500);
-check(await p.evaluate(() => document.documentElement.dataset.theme) === 'dark', 'Auto follows the phone into dark mode');
+check(await p.evaluate(() => document.documentElement.hasAttribute('data-dark')), 'Auto follows the phone into dark mode');
 
 await tap(p, 'You'); await tap(p, 'Settings'); await tap(p, 'Open your tutor');
 check(await until(() => !front().includes(`${PKG}/app.stark.MainActivity`), 15) && front().includes('chrome'), `the tutor opens outside Stark (${front().slice(-70)})`); await shot('tutor', 4000);

@@ -1,0 +1,44 @@
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/space-grotesk';
+@import '@fontsource-variable/manrope';
+@import '@fontsource-variable/outfit';
+@import '@fontsource-variable/figtree';
+
+/* Each theme changes the tokens in app.css. Anything it leaves out comes from the plain light or dark set. */
+[data-theme]:not([data-theme='light'], [data-theme='dark']) { --em: normal; --grain: 0; --track: -.035em; --d1: var(--accent); --accent-soft: color-mix(in oklab, var(--accent) 17%, var(--surface)); --accent-press: color-mix(in oklab, var(--accent) 84%, var(--ink)); }
+
+[data-theme='void'] {
+  --bg: #000; --surface: #0c0d0f; --surface-2: #15171a; --surface-3: #25282d; --line: #1f2226; --line-strong: #353a41;
+  --ink: #f4f6f8; --ink-2: #b4bac2; --ink-3: #89919b; --accent: #86ccff; --accent-ink: #00121f;
+  --stage-1: #15181c; --stage-2: #000; --serif: 'Geist Variable', sans-serif; --sans: 'Geist Variable', sans-serif; --shadow-md: none; --shadow-sm: none;
+}
+[data-theme='arc'] {
+  --bg: #08111d; --surface: #0f1b2b; --surface-2: #16263a; --surface-3: #223750; --line: #1b2d44; --line-strong: #31496a;
+  --ink: #e8f1fa; --ink-2: #aebfd2; --ink-3: #8599b0; --accent: #4fe0e0; --accent-ink: #032022;
+  --stage-1: #1a2f49; --stage-2: #08111d; --serif: 'Space Grotesk Variable', sans-serif; --sans: 'Inter Variable', sans-serif;
+}
+[data-theme='graphite'] {
+  --bg: #131416; --surface: #1c1e21; --surface-2: #26292d; --surface-3: #363a40; --line: #2c2f34; --line-strong: #454a52;
+  --ink: #f0f1f2; --ink-2: #b9bdc3; --ink-3: #959ba3; --accent: #c0e36b; --accent-ink: #161c04;
+  --stage-1: #34383e; --stage-2: #17191b; --serif: 'Manrope Variable', sans-serif; --sans: 'Manrope Variable', sans-serif;
+}
+[data-theme='dusk'] {
+  --bg: #17121f; --surface: #211a2d; --surface-2: #2c233b; --surface-3: #3e3352; --line: #32283f; --line-strong: #4e4165;
+  --ink: #f4eefa; --ink-2: #c6bbd4; --ink-3: #a093b2; --accent: #ffa3bf; --accent-ink: #2b0817;
+  --stage-1: #3c3050; --stage-2: #1a1424; --serif: 'Outfit Variable', sans-serif; --sans: 'Figtree Variable', sans-serif;
+}
+[data-theme='mist'] {
+  --bg: #f1f5f9; --surface: #fff; --surface-2: #eaf0f6; --surface-3: #d8e1eb; --line: #dce4ed; --line-strong: #bccad9;
+  --ink: #101a26; --ink-2: #435265; --ink-3: #5d6c80; --accent: #1f5fd0; --accent-ink: #fff;
+  --stage-1: #fff; --stage-2: #dbe6f2; --serif: 'Figtree Variable', sans-serif; --sans: 'Figtree Variable', sans-serif; --shade: 20, 45, 80;
+}
+[data-theme='studio'] {
+  --bg: #fff; --surface: #fff; --surface-2: #f4f4f5; --surface-3: #e4e4e7; --line: #e7e7ea; --line-strong: #c9c9cf;
+  --ink: #0c0c0e; --ink-2: #47474f; --ink-3: #6a6a74; --accent: #0c0c0e; --accent-ink: #fff; --accent-press: #33333a; --accent-soft: #ededf0;
+  --d1: #b94e28; --stage-1: #fff; --stage-2: #ececef; --serif: 'Geist Variable', sans-serif; --sans: 'Geist Variable', sans-serif; --shade: 20, 20, 30;
+}
+[data-theme='sage'] {
+  --bg: #eef3ec; --surface: #fafcf9; --surface-2: #e5ede2; --surface-3: #d2dfce; --line: #d8e3d4; --line-strong: #b7c8b2;
+  --ink: #16211a; --ink-2: #45544a; --ink-3: #5c6b60; --accent: #2b6b49; --accent-ink: #fff;
+  --stage-1: #fbfdf9; --stage-2: #d9e6d4; --serif: 'Outfit Variable', sans-serif; --sans: 'Figtree Variable', sans-serif; --shade: 30, 60, 40;
+}

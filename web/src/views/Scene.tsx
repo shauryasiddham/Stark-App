@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { RotateCcw, X } from 'lucide-react';
+import { Maximize2, Minimize2, RotateCcw, X } from 'lucide-react';
 import { Stage, type Cam } from '../three/stage';
 import { SCENES, type SceneId } from '../three/scenes';
 import type { Control, V } from '../three/kit';
+import type { Line } from '../data/types';
 import { useStore } from '../lib/store';
 
 /** You've touched a model before, so you don't need telling how. */
@@ -10,7 +11,7 @@ let knows = false;
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** A 3D model. Without `children` it's just a still picture. */
-export function Scene({ id, cam, set, still, label, onControls }: { id: SceneId; cam: Cam; set: V; still?: boolean; label: string; onControls?(c: Api | null): void }) {
+export function Scene({ id, cam, set, still, label, onControls, line, big, onBig }: { id: SceneId; cam: Cam; set: V; still?: boolean; label: string; onControls?(c: Api | null): void; /** The sentence being shown. A new object plays it again. */ line?: { say: Line } | null; big?: boolean; onBig?(): void }) {
   const host = useRef<HTMLDivElement>(null), stage = useRef<Stage | null>(null), tell = useRef(onControls);
   const [part, setPart] = useState<{ name: string; info: string } | null>(null), [said, setSaid] = useState(''), [touched, setTouched] = useState(false), [state, setState] = useState<'load' | 'ok' | 'bad'>('load');
   const { buzz } = useStore();
@@ -52,11 +53,24 @@ export function Scene({ id, cam, set, still, label, onControls }: { id: SceneId;
     s.set(set);
   }, [key]); // eslint-disable-line
 
+  const was = useRef(key);
+  useEffect(() => {
+    const s = stage.current, same = was.current === key;
+    was.current = key;
+    if (!s || still || (!line && same)) return;
+    if (!line) return s.clearPart();
+    setTouched(false);
+    s.look(line.say.cam ?? cam);
+    s.play(line.say, set);
+  }, [line]); // eslint-disable-line
+
   return (
     <div className="stage" ref={host} role="group" aria-label={label}>
       {state === 'load' && <div className="load">Building the model…</div>}
       {state === 'bad' && <div className="load">This phone couldn’t draw the 3D model. The steps still work.</div>}
-      {!still && state === 'ok' && !touched && !knows && !part && <div className="tip">Drag to turn · pinch to zoom · tap a part</div>}
+      {!still && state === 'ok' && !touched && !knows && !part && !line && <div className="tip">Drag to turn · pinch to zoom · tap a part</div>}
+      {!still && line?.say.at && !part && <div className="at" key={line.say.at}>{line.say.at}</div>}
+      {onBig && <button className="icon-btn big" aria-label={big ? 'Show the text again' : 'Make the model fill the screen'} onClick={onBig}>{big ? <Minimize2 /> : <Maximize2 />}</button>}
       {!still && touched && <button className="icon-btn reset" aria-label="Reset the view" onClick={() => { stage.current?.reset(); setTouched(false); }}><RotateCcw /></button>}
       {!still && said && !part && <div className="said" aria-live="polite"><span>{said}</span></div>}
       {part && <div className="part" role="status"><b>{part.name}</b>{part.info && <p>{part.info}</p>}<button className="icon-btn" aria-label="Close" onClick={() => stage.current?.clearPart()}><X /></button></div>}

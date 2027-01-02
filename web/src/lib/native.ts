@@ -6,7 +6,7 @@ interface Bridge {
   haptic(kind: string): void;
   copy(text: string): void;
   claude(url: string, dark: boolean): void;
-  bars(dark: boolean): void;
+  bars(dark: boolean, color: string): void;
   alerts(): string;
   askAlerts(): void;
   share(name: string, text: string): void;
@@ -27,7 +27,7 @@ export const native = {
   haptic: (k: 'tick' | 'good' | 'bad') => n?.haptic(k),
   copy: (t: string) => (n ? n.copy(t) : void navigator.clipboard?.writeText(t).catch(() => {})),
   claude: (hash: string, dark: boolean) => (n ? n.claude(`${TUTOR}#${hash}`, dark) : void window.open(`${TUTOR}#${hash}`, '_blank')),
-  bars: (dark: boolean) => n?.bars(dark),
+  bars: (dark: boolean, color: string) => n?.bars(dark, color),
   alerts: () => (n?.alerts() ?? 'on') as 'on' | 'blocked',
   askAlerts: () => n?.askAlerts(),
   share: (name: string, text: string) => {

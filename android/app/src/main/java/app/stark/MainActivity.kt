@@ -7,6 +7,7 @@ import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.res.Configuration
+import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
@@ -43,6 +44,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var web: WebView
     private lateinit var root: FrameLayout
     private var ready = false
+    private var back = Color.BLACK
     private var top = 0f
     private var bottom = 0f
     private var picked: ValueCallback<Array<Uri>>? = null
@@ -61,7 +63,7 @@ class MainActivity : ComponentActivity() {
         root = FrameLayout(this).apply { addView(web) }
         setContentView(root)
         window.isNavigationBarContrastEnforced = false
-        bars(Store.plan(this)?.dark ?: night())
+        bars(Store.plan(this)?.dark ?: night(), null)
 
         // the page draws behind the system bars and keeps its text clear of them; the keyboard pushes it up
         ViewCompat.setOnApplyWindowInsetsListener(root) { v, all ->
@@ -119,8 +121,10 @@ class MainActivity : ComponentActivity() {
     private fun css(v: Float) = String.format(Locale.ROOT, "%.1fpx", v)
     private fun tell() = web.evaluateJavascript("window.dispatchEvent(new Event('stark-back'))", null)
 
-    private fun bars(dark: Boolean) {
-        root.setBackgroundColor(if (dark) 0xFF171513.toInt() else 0xFFF4EFE6.toInt())
+    /** The theme's own background, so nothing flashes behind the page. Black until the page says which. */
+    private fun bars(dark: Boolean, color: String?) {
+        back = color?.let { runCatching { Color.parseColor(it) }.getOrNull() } ?: if (color == null) Color.BLACK else back
+        root.setBackgroundColor(back)
         WindowCompat.getInsetsController(window, root).apply { isAppearanceLightStatusBars = !dark; isAppearanceLightNavigationBars = !dark }
     }
 
@@ -132,7 +136,7 @@ class MainActivity : ComponentActivity() {
     private fun claude(url: String, dark: Boolean) {
         val uri = Uri.parse(url)
         if (uri.scheme != "https" || uri.host != "claude.ai") return
-        val paper = CustomTabColorSchemeParams.Builder().setToolbarColor(if (dark) 0xFF211E1B.toInt() else 0xFFFBF8F2.toInt()).setNavigationBarColor(if (dark) 0xFF171513.toInt() else 0xFFF4EFE6.toInt()).build()
+        val paper = CustomTabColorSchemeParams.Builder().setToolbarColor(back).setNavigationBarColor(back).build()
         val tab = CustomTabsIntent.Builder().setDefaultColorSchemeParams(paper)
             .setColorScheme(if (dark) CustomTabsIntent.COLOR_SCHEME_DARK else CustomTabsIntent.COLOR_SCHEME_LIGHT)
             .setInitialActivityHeightPx((root.height * 0.86).toInt(), CustomTabsIntent.ACTIVITY_HEIGHT_ADJUSTABLE).setToolbarCornerRadiusDp(16)
@@ -154,7 +158,7 @@ class MainActivity : ComponentActivity() {
         /** WebView doesn't reliably tell the page about dark mode. Android restarts this screen when it changes. */
         @JavascriptInterface fun night() = c.night()
         @JavascriptInterface fun version(): String = BuildConfig.VERSION_NAME
-        @JavascriptInterface fun bars(dark: Boolean) = runOnUiThread { c.bars(dark) }
+        @JavascriptInterface fun bars(dark: Boolean, color: String) = runOnUiThread { c.bars(dark, if (color.length == 4) "#" + color.drop(1).map { "$it$it" }.joinToString("") else color) }
         @JavascriptInterface fun claude(url: String, dark: Boolean) = runOnUiThread { c.claude(url, dark) }
 
         @JavascriptInterface fun plan(json: String) {

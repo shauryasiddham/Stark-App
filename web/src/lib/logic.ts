@@ -1,9 +1,15 @@
 import { TOPICS, byId } from '../data/topics';
+import { themeOf, type ThemeId } from '../data/themes';
 import { addDays, asDate, dayKey, daysBetween } from './dates';
 
 export type Slot = 'morning' | 'ride' | 'evening';
 export interface Settings {
+  /** Follow the phone, or stay with your day or night theme. */
   theme: 'system' | 'light' | 'dark';
+  day: ThemeId;
+  night: ThemeId;
+  /** How much of a lesson the model takes up, from 0 to 1. */
+  split: number;
   slots: Record<Slot, { on: boolean; time: string }>;
   /** A last nudge at night, only when the day isn't done. */
   rescue: boolean;
@@ -39,7 +45,7 @@ export interface State {
 
 export const fresh = (): State => ({
   v: 1, ready: false, done: {}, days: {}, freezes: 1, ideas: [], draft: null,
-  settings: { theme: 'system', slots: { morning: { on: false, time: '06:15' }, ride: { on: true, time: '14:15' }, evening: { on: false, time: '20:30' } }, rescue: true, haptics: true },
+  settings: { theme: 'system', day: 'mist', night: 'void', split: 0.5, slots: { morning: { on: false, time: '06:15' }, ride: { on: true, time: '14:15' }, evening: { on: false, time: '20:30' } }, rescue: true, haptics: true },
 });
 export const draft = (id: string): Draft => ({ id, stage: 'rate', before: 0, after: 0, text: '', ticks: [], pick: -1, idea: '', step: 0 });
 
@@ -63,12 +69,17 @@ export function parse(raw: string): State | null {
   if (obj(j.draft) && byId[str(j.draft.id)] && STAGES.includes(j.draft.stage as Stage)) { const d = j.draft; s.draft = { id: str(d.id), stage: d.stage as Stage, before: num(d.before, 0, 7, 0), after: num(d.after, 0, 7, 0), text: str(d.text), ticks: ints(d.ticks), pick: num(d.pick, -1, 3, -1), idea: str(d.idea), step: num(d.step, 0, byId[str(d.id)].steps.length - 1, 0) }; }
   const t = obj(j.settings) ? j.settings : {};
   if (t.theme === 'light' || t.theme === 'dark') s.settings.theme = t.theme;
+  s.settings.day = themeOf(t.day, false)?.id ?? s.settings.day;
+  s.settings.night = themeOf(t.night, true)?.id ?? s.settings.night;
+  if (typeof t.split === 'number' && t.split >= SPLIT[0] && t.split <= SPLIT[1]) s.settings.split = t.split;
   if (typeof t.rescue === 'boolean') s.settings.rescue = t.rescue;
   if (typeof t.haptics === 'boolean') s.settings.haptics = t.haptics;
   for (const k of ['morning', 'ride', 'evening'] as Slot[]) { const x = obj(t.slots) ? t.slots[k] : null; if (obj(x)) { if (typeof x.on === 'boolean') s.settings.slots[k].on = x.on; if (typeof x.time === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(x.time)) s.settings.slots[k].time = x.time; } }
   return s;
 }
 
+/** The smallest and largest the model can be made. */
+export const SPLIT = [0.25, 0.8];
 const MAX_FREEZES = 2;
 /** Days until a topic comes back, each time it sticks. */
 export const GAPS = [3, 10, 30, 90];

@@ -2,7 +2,12 @@ import type { Cam } from '../three/stage';
 import type { SceneId } from '../three/scenes';
 
 export type Area = 'things' | 'living' | 'society' | 'ideas';
-export interface Step { t: string; x: string; cam: Cam; set: Record<string, number> }
+type Values = Record<string, number>;
+/** One sentence you can tap. The model moves to `cam`, lights up `at`, and runs from `from` to `to`. */
+export interface Line { x: string; at?: string; from?: Values; to?: Values; cam?: Cam; act?: string }
+/** A worked example: a question, its steps and the answer. */
+export interface Example { q: string; a: string[]; so: string }
+export interface Step { t: string; cam: Cam; set: Values; say: Line[]; ex?: Example }
 export interface Topic {
   id: SceneId;
   area: Area;
@@ -14,6 +19,8 @@ export interface Topic {
   hook: string;
   /** Nudges for the explanation. */
   nudge: string;
+  /** The whole thing in a breath. */
+  gist: string;
   steps: Step[];
   /** What a real explanation has to include. */
   points: string[];

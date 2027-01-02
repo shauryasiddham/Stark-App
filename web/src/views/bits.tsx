@@ -3,12 +3,11 @@ import type { ReactNode } from 'react';
 import { addDays, asDate } from '../lib/dates';
 import { streak, type State } from '../lib/logic';
 
-/** An arc reactor, drawn as simply as Keystone's arch. */
+/** An S pulled apart, with its core showing. The same shape as the app icon. */
 export const Mark = () => (
-  <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-    <circle cx="16" cy="16" r="13" opacity=".45" />
-    {[0, 60, 120, 180, 240, 300].map((a) => <path key={a} d="M16 5.6v4" transform={`rotate(${a} 16 16)`} />)}
-    <path d="M16 11.4l4.3 7.4h-8.6z" fill="currentColor" strokeLinejoin="round" />
+  <svg viewBox="34 31.5 40 45" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" aria-hidden="true">
+    <path d="M68,37.5H49a9,9 0 0 0 -9,9v1M40,70.5H59a9,9 0 0 0 9,-9v-1" />
+    <circle cx="54" cy="54" r="5.2" fill="currentColor" stroke="none" />
   </svg>
 );
 

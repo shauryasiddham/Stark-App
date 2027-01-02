@@ -30,7 +30,14 @@ await p.getByRole('radio', { name: /^6/ }).click(); await tap('Prove it'); await
 await p.locator('#explain').fill('The slider pushes the two sides together and the teeth lock somehow.'); await shot('explain');
 await tap('Show me how'); await p.waitForSelector('canvas'); await shot('explore-1', 2500);
 for (let i = 2; i < 9; i++) { const next = p.getByRole('button', { name: 'Next', exact: true }); if (!(await next.count())) break; await next.click(); await shot(`explore-${i}`, 1800); }
-const box = await p.locator('.stage canvas').boundingBox();
+const canvas = () => p.locator('.stage canvas').boundingBox();
+await p.locator('.lines button').first().click(); await shot('line', 1500);
+const g = await p.locator('.grip').boundingBox(), before = (await canvas()).height;
+await p.mouse.move(g.x + g.width / 2, g.y + 12); await p.mouse.down(); await p.mouse.move(g.x + g.width / 2, g.y + 130, { steps: 6 }); await p.mouse.up(); await shot('bigger');
+if ((await canvas()).height < before + 80) bad.push('dragging did not make the model bigger');
+await tap('Make the model fill'); await shot('full');
+if (await p.evaluate(() => [window.starkBack(), 0][0]) !== true || (await p.waitForTimeout(300), await p.locator('.explore.big').count())) bad.push('back did not leave full screen');
+const box = await canvas();
 await p.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2); await shot('part');
 await p.mouse.move(box.x + 100, box.y + 100); await p.mouse.down(); await p.mouse.move(box.x + 220, box.y + 130, { steps: 5 }); await p.mouse.up(); await shot('turned');
 await tap('Compare'); await shot('compare'); await p.getByRole('checkbox').first().click(); await p.locator('.view').evaluate((e) => e.scrollTo(0, 9999)); await shot('compare-end');
@@ -44,7 +51,7 @@ await tap('Done for today'); await p.waitForSelector('canvas'); await shot('toda
 await p.locator('.page').evaluate((e) => e.scrollTo(0, 9999)); await shot('today-end');
 await tap('Library'); await shot('library');
 await p.locator('.topic').first().click(); await p.waitForSelector('canvas'); await shot('topic', 2000);
-await p.locator('.view').evaluate((e) => e.scrollTo(0, 9999)); await shot('topic-end');
+await p.locator('.panel').evaluate((e) => e.scrollTo(0, 9999)); await shot('topic-end');
 await tap('Test myself'); await shot('recall'); await tap('Check myself'); await shot('recall-show'); await tap('Still got it');
 await tap('Workshop'); await shot('workshop');
 await tap('You', true); await shot('you');
@@ -52,6 +59,9 @@ await tap('Settings'); await shot('settings'); await p.locator('.view').evaluate
 if (await p.evaluate(() => [window.starkBack(), 0][0]) !== true) bad.push('back did not close settings');
 await p.waitForTimeout(200); if (await p.evaluate(() => window.starkBack()) !== true) bad.push('back did not go to Today');
 await p.waitForTimeout(200); if (await p.evaluate(() => window.starkBack()) !== false) bad.push('back did not leave the app');
+await tap('Themes'); await shot('themes');
+for (const t of (process.env.THEMES ?? 'Arc,Graphite,Dusk,Lamplight,Mist,Studio,Sage,Paper,Void').split(',')) { await p.locator('.theme', { hasText: t }).first().click(); await p.evaluate(() => document.fonts.ready); await shot(`theme-${t}`, 400); }
+await p.evaluate(() => window.starkBack());
 // a month in: fuller charts
 const month = () => {
   const k = Object.keys(localStorage)[0], s = JSON.parse(localStorage[k]), ids = ['plane', 'moon', 'bank', 'lock', 'monty', 'sleep', 'qr', 'traffic', 'fridge', 'llm', 'seasons'];

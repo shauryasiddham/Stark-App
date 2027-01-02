@@ -6,7 +6,7 @@ const [out, theme = 'dark', part = '1/1'] = process.argv.slice(2), [k, n] = part
 mkdirSync(out, { recursive: true });
 const ids = [...readFileSync('src/data/topics.ts', 'utf8').match(/const ORDER = \[([\s\S]*?)\]/)[1].matchAll(/'(\w+)'/g)].map((m) => m[1]);
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-const p = await b.newPage({ viewport: { width: 392, height: 850 }, colorScheme: theme, hasTouch: true });
+const p = await b.newPage({ viewport: { width: 340, height: 700 }, colorScheme: theme, hasTouch: true });
 let now = ''; const bad = [];
 p.on('pageerror', (e) => bad.push(`${now}: ${e.message}`));
 p.on('console', (m) => m.type() === 'error' && bad.push(`${now}: ${m.text()}`));
@@ -20,7 +20,11 @@ for (const [i, id] of ids.entries()) {
   await p.locator('.topic').nth(i).click();
   await p.waitForSelector('.stage canvas', { timeout: 15000 }); await p.waitForTimeout(500);
   const next = p.getByRole('button', { name: 'Next step' });
-  while (await next.isEnabled()) { await next.click(); await p.waitForTimeout(60); }
+  for (;;) {
+    for (const l of await p.locator('.lines button').all()) { await l.click(); await p.waitForTimeout(90); }
+    if (!(await next.isEnabled())) break;
+    await next.click(); await p.waitForTimeout(60);
+  }
   await p.waitForTimeout(700);
   const said = async (what) => { await p.waitForTimeout(450); return `${what} → ${(await p.locator('.said').textContent({ timeout: 300 }).catch(() => '')) || '-'}`; };
   const log = [];
@@ -35,7 +39,7 @@ for (const [i, id] of ids.entries()) {
   await p.screenshot({ path: `${out}/${id}.png`, clip: { x: 0, y: 0, width: 392, height: 450 } });
   if (/NaN|Infinity|undefined/.test(log.join())) bad.push(`${id}: bad number`);
   console.log(`${id}\n  ${log.join('\n  ')}`);
-  await p.getByRole('button', { name: 'Back' }).click();
+  await p.getByRole('button', { name: 'Back', exact: true }).click();
 }
 console.log(bad.length ? `PROBLEMS\n${[...new Set(bad)].join('\n')}` : 'clean');
 await b.close();

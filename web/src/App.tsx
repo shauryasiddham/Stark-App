@@ -3,14 +3,14 @@ import { ArrowLeft, ArrowRight, Hammer, Library as Books, Sun, UserRound } from 
 import { useStore } from './lib/store';
 import { native } from './lib/native';
 import { dueList, nextTopic, todays } from './lib/logic';
-import { Library, Reminders, SettingsPage, Today, Workshop, You, type Nav } from './views/Tabs';
+import { Library, Reminders, SettingsPage, ThemesPage, Today, Workshop, You, type Nav } from './views/Tabs';
 import { Session, backStack } from './views/Session';
 import { TopicPage } from './views/Topic';
 import { Scene } from './views/Scene';
 import { Mark } from './views/bits';
 import { byId } from './data/topics';
 
-type Over = { at: 'session'; id: string; key: number } | { at: 'topic'; id: string; recall?: boolean } | { at: 'settings' } | null;
+type Over = { at: 'session'; id: string; key: number } | { at: 'topic'; id: string; recall?: boolean } | { at: 'settings' } | { at: 'themes'; from: Over } | null;
 const TABS = [['today', 'Today', Sun], ['library', 'Library', Books], ['workshop', 'Workshop', Hammer], ['you', 'You', UserRound]] as const;
 
 function Welcome() {
@@ -44,13 +44,13 @@ function Welcome() {
 export function App() {
   const { s, today } = useStore();
   const [tab, setTab] = useState<(typeof TABS)[number][0]>('today'), [over, setOver] = useState<Over>(null);
-  const nav: Nav = { start: (id) => setOver({ at: 'session', id, key: Date.now() }), open: (id, recall) => setOver(s.done[id] ? { at: 'topic', id, recall } : { at: 'session', id, key: Date.now() }), settings: () => setOver({ at: 'settings' }) };
-  const close = () => setOver(null), due = dueList(s, today).length;
+  const nav: Nav = { start: (id) => setOver({ at: 'session', id, key: Date.now() }), open: (id, recall) => setOver(s.done[id] ? { at: 'topic', id, recall } : { at: 'session', id, key: Date.now() }), settings: () => setOver({ at: 'settings' }), themes: () => setOver({ at: 'themes', from: over }) };
+  const close = () => setOver(over?.at === 'themes' ? over.from : null), due = dueList(s, today).length;
 
   // returns true when the app dealt with the back button itself
   useEffect(() => {
     (window as unknown as { starkBack(): boolean }).starkBack = () => {
-      if (over?.at === 'settings') return close(), true;
+      if (over?.at === 'settings' || over?.at === 'themes') return close(), true;
       if (backStack.fn) return backStack.fn(), true;
       if (tab !== 'today') return setTab('today'), true;
       return false;
@@ -65,7 +65,7 @@ export function App() {
       <nav className="tabs">{TABS.map(([id, name, I]) => <button key={id} className={`tab ${tab === id ? 'on' : ''}`} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}><I />{name}{id === 'today' && !!due && <span className="badge" aria-label={`${due} to review`}>{due}</span>}</button>)}</nav>
       {over?.at === 'session' && <Session key={over.key} id={over.id} onClose={close} onNext={() => nav.start((nextTopic(s) ?? todays(s)).id)} />}
       {over?.at === 'topic' && <TopicPage key={over.id} id={over.id} recall={over.recall} onClose={close} onRedo={() => nav.start(over.id)} />}
-      {over?.at === 'settings' && <div className="session" role="dialog" aria-modal="true" aria-label="Settings"><div className="bar"><button className="icon-btn" aria-label="Back" onClick={close}><ArrowLeft /></button></div><SettingsPage /></div>}
+      {(over?.at === 'settings' || over?.at === 'themes') && <div className="session" role="dialog" aria-modal="true" aria-label={over.at === 'themes' ? 'Themes' : 'Settings'}><div className="bar"><button className="icon-btn" aria-label="Back" onClick={close}><ArrowLeft /></button></div>{over.at === 'themes' ? <ThemesPage /> : <SettingsPage nav={nav} />}</div>}
     </div>
   );
 }

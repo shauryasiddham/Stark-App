@@ -4,8 +4,8 @@ import { answerOrder, byId } from '../data/topics';
 import { STAGES, draft as blank, finish, nudge, streak, type Draft } from '../lib/logic';
 import { native } from '../lib/native';
 import { useStore } from '../lib/store';
-import { Controls, Scene, type Api } from './Scene';
-import { Rich, Week } from './bits';
+import { Lesson } from './Lesson';
+import { Week } from './bits';
 
 const LEVELS = ['', 'No idea', 'I know what it’s for', 'I know a part or two', 'I get the gist', 'I know most steps', 'I’d only miss a detail', 'I could build one'];
 
@@ -24,11 +24,10 @@ export function Session({ id, onClose, onNext }: { id: string; onClose(): void; 
   const { s, today, dark, update, buzz } = useStore();
   const t = byId[id];
   const [d, setD] = useState<Draft>(() => (s.draft?.id === id ? s.draft : blank(id)));
-  const [api, setApi] = useState<Api | null>(null);
+  const [big, setBig] = useState(false);
   const view = useRef<HTMLDivElement>(null);
   const at = STAGES.indexOf(d.stage), put = (x: Partial<Draft>) => setD((o) => ({ ...o, ...x }));
   const go = (n: number) => { buzz('tick'); put({ stage: STAGES[at + n] }); };
-  const step = t.steps[d.step];
 
   // keep unfinished work, so leaving halfway loses nothing
   useEffect(() => {
@@ -40,6 +39,7 @@ export function Session({ id, onClose, onNext }: { id: string; onClose(): void; 
 
   const back = () => {
     if (d.stage === 'done' || at === 0) return onClose();
+    if (d.stage === 'explore' && big) return setBig(false);
     if (d.stage === 'explore' && d.step > 0) return put({ step: d.step - 1 });
     // once you've seen how it works, you can't go back and improve your first answer
     if (d.stage === 'explore') return onClose();
@@ -85,22 +85,15 @@ export function Session({ id, onClose, onNext }: { id: string; onClose(): void; 
         <div className="foot"><button className="btn primary wide" onClick={() => go(1)}>{d.text.trim() ? 'Show me how it really works' : 'I can’t. Show me'}<ArrowRight /></button></div>
       </>}
 
-      {d.stage === 'explore' && <div className="explore">
-        <Scene id={t.id} cam={step.cam} set={step.set} label={`3D model: ${t.name}`} onControls={setApi} />
-        <div className="panel" ref={view}>
-          <div key={d.step} style={{ animation: 'rise .35s var(--ease)' }}>
-            <p className="eyebrow">{d.step + 1} of {t.steps.length}</p>
-            <h2 className="h2" style={{ margin: '3px 0 7px' }}>{step.t}</h2>
-            <p className="prose soft"><Rich>{step.x}</Rich></p>
-          </div>
-          {api && !!api.controls.length && <div className="card mt" style={{ padding: '8px 16px 12px' }}><Controls api={api} /></div>}
+      {d.stage === 'explore' && <>
+        <Lesson t={t} n={d.step} big={big} onBig={() => { buzz('tick'); setBig(!big); }}>
           {d.step === t.steps.length - 1 && t.fine && <p className="small muted mt">{t.fine}</p>}
-        </div>
-        <div className="foot">
+        </Lesson>
+        <div className="foot two">
           <button className="btn" aria-label="Previous step" disabled={!d.step} onClick={() => { buzz('tick'); put({ step: d.step - 1 }); }}><ArrowLeft /></button>
           <button className="btn primary" onClick={() => (d.step < t.steps.length - 1 ? (buzz('tick'), put({ step: d.step + 1 })) : go(1))}>{d.step < t.steps.length - 1 ? 'Next' : 'Compare with mine'}<ArrowRight /></button>
         </div>
-      </div>}
+      </>}
 
       {d.stage === 'compare' && <>
         <div className="view" ref={view}>

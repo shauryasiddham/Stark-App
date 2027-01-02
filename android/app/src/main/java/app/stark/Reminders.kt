@@ -43,7 +43,7 @@ object Reminders {
 
     fun show(c: Context, n: Plan.Note) {
         channel(c)
-        val b = NotificationCompat.Builder(c, CHANNEL).setSmallIcon(R.drawable.ic_mark).setColor(c.getColor(R.color.clay))
+        val b = NotificationCompat.Builder(c, CHANNEL).setSmallIcon(R.drawable.ic_mark).setColor(c.getColor(R.color.accent))
             .setContentTitle(n.title).setContentText(n.text).setStyle(NotificationCompat.BigTextStyle().bigText(n.text))
             .setContentIntent(open(c)).setAutoCancel(true).setCategory(NotificationCompat.CATEGORY_REMINDER)
         c.getSystemService(NotificationManager::class.java).notify(NOTE, b.build())

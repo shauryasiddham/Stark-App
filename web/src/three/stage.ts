@@ -30,6 +30,11 @@ export class Stage {
   private said = '';
   private size: ResizeObserver;
   private lit: { m: THREE.MeshStandardMaterial; was: THREE.Color; i: number }[] = [];
+  /** Meshes lent their own copy of a shared material, so only they light up. */
+  private lent: { mesh: THREE.Mesh; own: THREE.Material }[] = [];
+  private pulse = -1;
+  private runs: { id: string; a: number; b: number; t: number }[] = [];
+  private told = 0;
   private cam: Cam = [25, 18, 11];
   private gone = false;
   /** You've turned the model yourself, so resizing shouldn't move it. */
@@ -110,7 +115,7 @@ export class Stage {
     this.camera.setViewOffset(w, h, 0, 16, w, h); // sit a little high, clear of the readout at the bottom
     this.camera.updateProjectionMatrix();
     if (this.cam && !this.touched) this.look(this.cam, true);
-    if (this.gone) this.renderer.render(this.scene, this.camera);
+    if (this.built) this.renderer.render(this.scene, this.camera); // resizing wipes the picture, so draw again at once
   }
 
   private place([turn, tilt, dist, x = 0, y = 0, z = 0]: Cam) {
@@ -133,12 +138,53 @@ export class Stage {
     } else this.fly = { from: this.camera.position.clone(), to: p, fromT: this.controls.target.clone(), toT: t, t: 0 };
   }
 
+  /** Show one sentence: go there, light the part up, and play the action from start to end. */
+  play(line: { at?: string; from?: V; to?: V; act?: string }, base: V) {
+    this.clearPart();
+    this.runs = [];
+    const end = { ...base, ...line.to }, start = { ...end, ...line.from };
+    for (const [id, a] of Object.entries(start)) {
+      if (!(id in this.built.init)) console.error(`no value called ${id}`);
+      const c = this.built.controls.find((x) => x.id === id), b = end[id], now = line.from && id in line.from ? a : this.target[id] ?? b;
+      if (this.still || c?.kind !== 'slider' || now === b) this.now[id] = this.target[id] = this.still || c?.kind === 'slider' ? b : a;
+      if (now !== b && !this.still) this.runs.push({ id, a: now, b, t: 0 });
+    }
+    this.on.onValues({ ...this.target });
+    if (line.act) this.act(line.act);
+    if (line.at) this.point(line.at);
+  }
+
+  /** Light up a part by name. */
+  point(name: string) {
+    const found = [...this.parts].filter(([, p]) => p.name === name).map(([o]) => o);
+    if (!found.length) console.error(`no part called ${name}`);
+    this.glow(found);
+    this.pulse = 0;
+  }
+
+  private glow(parts: THREE.Object3D[]) {
+    const mine = new Set<THREE.Object3D>(), shared = new Set<THREE.Material>(), color = getComputedStyle(this.host).getPropertyValue('--accent').trim() || '#c2552d';
+    for (const p of parts) p.traverse((o) => mine.add(o));
+    this.root.traverse((o) => { if (!mine.has(o) && (o as THREE.Mesh).material) shared.add((o as THREE.Mesh).material as THREE.Material); });
+    for (const o of mine) {
+      const mesh = o as THREE.Mesh;
+      if (!(mesh.material instanceof THREE.MeshStandardMaterial)) continue;
+      if (shared.has(mesh.material)) { this.lent.push({ mesh, own: mesh.material }); mesh.material = mesh.material.clone(); }
+      const m = mesh.material as THREE.MeshStandardMaterial;
+      if (this.lit.some((l) => l.m === m)) continue;
+      this.lit.push({ m, was: m.emissive.clone(), i: m.emissiveIntensity });
+      m.emissive.set(color);
+      m.emissiveIntensity = 0.38;
+    }
+  }
+
   reset() {
     this.look(this.cam);
   }
 
   /** Move controls. Eased unless the control snaps or it's being dragged. */
   set(v: V, direct = false) {
+    this.runs = this.runs.filter((r) => !(r.id in v));
     Object.assign(this.target, v);
     for (const k of Object.keys(v)) if (direct || this.built.controls.find((c) => c.id === k)?.snap) this.now[k] = v[k];
     this.on.onValues({ ...this.target });
@@ -159,6 +205,23 @@ export class Stage {
   advance(dt: number) {
     this.time += dt;
     const k = 1 - Math.exp(-dt * 3.6);
+    if (this.runs.length) {
+      for (const r of this.runs) {
+        r.t += dt;
+        // a short wait, so you see where it starts
+        const c = this.built.controls.find((x) => x.id === r.id), u = Math.min(1, Math.max(0, (r.t - 0.55) / 2.2)), x = r.a + (r.b - r.a) * u * u * (3 - 2 * u);
+        if (c?.kind === 'slider') this.now[r.id] = this.target[r.id] = c.snap ? Math.round(x) : x;
+        else if (u > 0) { this.target[r.id] = r.b; r.t = 99; }
+      }
+      const over = this.runs.every((r) => r.t >= 2.75);
+      if (over || this.time - this.told > 0.07) { this.told = this.time; this.on.onValues({ ...this.target }); }
+      if (over) this.runs = [];
+    }
+    if (this.pulse >= 0) {
+      this.pulse += dt;
+      const glow = this.still ? 0.4 : this.pulse < 2.4 ? 0.34 - 0.3 * Math.cos(this.pulse * 5.24) : 0.22;
+      for (const l of this.lit) l.m.emissiveIntensity = glow;
+    }
     for (const id of Object.keys(this.target)) {
       const d = this.target[id] - this.now[id];
       this.now[id] = Math.abs(d) < 1e-4 ? this.target[id] : this.now[id] + d * k;
@@ -183,7 +246,10 @@ export class Stage {
       l.m.emissive.copy(l.was);
       l.m.emissiveIntensity = l.i;
     }
+    for (const l of this.lent) { (l.mesh.material as THREE.Material).dispose(); l.mesh.material = l.own; }
     this.lit = [];
+    this.lent = [];
+    this.pulse = -1;
   }
 
   private pick(x: number, y: number) {
@@ -195,6 +261,7 @@ export class Stage {
       return !(h.object instanceof THREE.Sprite);
     });
     this.unlight();
+    this.runs = [];
     if (hits[0] && this.built.tap?.(hits[0], this.target)) {
       this.on.onValues({ ...this.target });
       return this.on.onPart(null);
@@ -207,14 +274,7 @@ export class Stage {
     const clear = (h: THREE.Intersection) => ((h.object as THREE.Mesh).material as THREE.Material)?.opacity < 0.5;
     const best = named.find((n) => !clear(n.h)) ?? named[0];
     if (!best) return this.on.onPart(null);
-    best.o.traverse((c) => {
-      const m = (c as THREE.Mesh).material;
-      if (m instanceof THREE.MeshStandardMaterial && !this.lit.some((l) => l.m === m)) {
-        this.lit.push({ m, was: m.emissive.clone(), i: m.emissiveIntensity });
-        m.emissive.set('#c2552d');
-        m.emissiveIntensity = 0.38;
-      }
-    });
+    this.glow([best.o]);
     this.on.onPart(this.parts.get(best.o)!);
   }
 

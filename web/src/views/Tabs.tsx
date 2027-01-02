@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
-import { ArrowRight, Atom, Banknote, Bell, Box, Brain, Check, ChevronRight, EyeOff, History, Lightbulb, MessageCircle, Play, Settings2, Trash2 } from 'lucide-react';
+import { ArrowRight, Atom, Banknote, Bell, Box, Brain, Check, ChevronRight, EyeOff, History, Lightbulb, MessageCircle, Palette, Play, Settings2, Trash2 } from 'lucide-react';
 import { AREAS, type Area, type Topic } from '../data/types';
 import { TOPICS, byId } from '../data/topics';
+import { THEMES } from '../data/themes';
 import { addDays, asDate, dayKey } from '../lib/dates';
 import { best, dueList, fresh, illusion, niceDate, parse, roll, streak, todays, type Slot, type State } from '../lib/logic';
 import { native } from '../lib/native';
@@ -11,7 +12,7 @@ import { FlameChip, Mark, Week } from './bits';
 
 export const AREA_ICON: Record<Area, typeof Box> = { things: Box, living: Atom, society: Banknote, ideas: Brain };
 const hue = (a: Area) => ({ '--hue': AREAS[a].hue }) as React.CSSProperties;
-export interface Nav { start(id: string): void; open(id: string, recall?: boolean): void; settings(): void }
+export interface Nav { start(id: string): void; open(id: string, recall?: boolean): void; settings(): void; themes(): void }
 
 export function Today({ nav }: { nav: Nav }) {
   const { s, today } = useStore();
@@ -21,7 +22,7 @@ export function Today({ nav }: { nav: Nav }) {
   const A = AREA_ICON[show.area];
   return (
     <div className="page">
-      <div className="row between"><div className="brand"><Mark /><b>Stark</b></div><FlameChip s={s} today={today} /></div>
+      <div className="row between"><div className="brand"><Mark /><b>Stark</b></div><div className="row" style={{ gap: 4 }}><button className="icon-btn" aria-label="Themes" onClick={nav.themes}><Palette /></button><FlameChip s={s} today={today} /></div></div>
       <p className="eyebrow" style={{ marginTop: 26 }}>{hello} · {asDate(today).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
       <h1 className="display">{isDone && !s.draft ? <>Today, you got <em>a bit harder to fool.</em></> : again ? <>You’ve done all thirty. <em>Do they still hold?</em></> : <>Do you know <em>{t.ask}?</em></>}</h1>
       <div className={`card hero ${seen ? '' : 'veiled'}`}>
@@ -129,14 +130,41 @@ export function Reminders() {
   ); })}</>;
 }
 
-export function SettingsPage() {
+/** Every theme, each drawn in its own colours and font. */
+export function Themes() {
+  const { s, dark, update, buzz } = useStore(), set = s.settings, now = dark ? set.night : set.day;
+  const put = (x: Partial<State['settings']>) => { buzz('tick'); update((o) => ({ ...o, settings: { ...o.settings, ...x } })); };
+  return <>
+    <div className="themes">{THEMES.map((t) => (
+      <button key={t.id} data-theme={t.id} data-dark={t.dark ? '' : undefined} className={`theme ${t.id === now ? 'on' : ''}`} aria-pressed={t.id === now}
+        onClick={() => put({ [t.dark ? 'night' : 'day']: t.id, ...(t.dark !== dark ? { theme: t.dark ? 'dark' : 'light' } : {}) })}>
+        <b>{t.name}</b><small>{t.about}</small><span className="bits"><u /><u /></span>{t.id === now && <span className="tick"><Check strokeWidth={3} /></span>}
+      </button>
+    ))}</div>
+    <section className="card mt"><div className="set"><div className="grow"><b>Follow my phone</b><span>{THEMES.find((t) => t.id === set.day)!.name} by day, {THEMES.find((t) => t.id === set.night)!.name} in dark mode</span></div><Switch on={set.theme === 'system'} label="Follow my phone’s dark mode" flip={() => put({ theme: set.theme === 'system' ? (dark ? 'dark' : 'light') : 'system' })} /></div></section>
+  </>;
+}
+
+export function ThemesPage() {
+  return (
+    <div className="view" style={{ paddingTop: 4 }}>
+      <h1 className="display">Themes</h1>
+      <p className="lede" style={{ marginBottom: 18 }}>Tap one to wear it. Your last light and last dark pick are remembered.</p>
+      <Themes />
+    </div>
+  );
+}
+
+export function SettingsPage({ nav }: { nav: Nav }) {
   const { s, dark, update, buzz } = useStore();
   const [say, setSay] = useState(''), [sure, setSure] = useState<State | 'reset' | null>(null), file = useRef<HTMLInputElement>(null), alerts = native.alerts();
   const put = (x: Partial<State['settings']>) => { buzz('tick'); update((o) => ({ ...o, settings: { ...o.settings, ...x } })); };
   return (
     <div className="view" style={{ paddingTop: 4 }}>
       <h1 className="display">Settings</h1>
-      <h2 className="eyebrow" style={{ margin: '8px 2px 9px' }}>Remind me</h2>
+      <h2 className="eyebrow" style={{ margin: '8px 2px 9px' }}>Theme</h2>
+      <button className="card row" style={{ display: 'flex' }} onClick={nav.themes}><span className="tile"><Palette /></span><span className="grow"><b className="h3">{THEMES.find((t) => t.id === (dark ? s.settings.night : s.settings.day))!.name}</b><span className="small soft" style={{ display: 'block' }}>{THEMES.length} to choose from. Also behind the palette on Today.</span></span><ChevronRight className="muted" /></button>
+      <h2 className="eyebrow" style={{ margin: '26px 2px 9px' }}>Remind me</h2>
       <section className="card">
         {alerts !== 'on' && <button className="note warn row" style={{ width: '100%', marginBottom: 12 }} onClick={native.askAlerts}><Bell size={19} /><span className="grow">Notifications are off, so reminders can’t reach you. Tap to turn them on.</span></button>}
         <Reminders />
@@ -144,9 +172,8 @@ export function SettingsPage() {
       </section>
       <h2 className="eyebrow" style={{ margin: '26px 2px 9px' }}>Claude</h2>
       <button className="card row" style={{ display: 'flex' }} onClick={() => native.claude('start', dark)}><span className="tile"><MessageCircle /></span><span className="grow"><b className="h3">Open your tutor</b><span className="small soft" style={{ display: 'block' }}>A private page in Claude that uses your own plan. Stark never sees your login.</span></span><ChevronRight className="muted" /></button>
-      <h2 className="eyebrow" style={{ margin: '26px 2px 9px' }}>Look and feel</h2>
+      <h2 className="eyebrow" style={{ margin: '26px 2px 9px' }}>Feel</h2>
       <section className="card">
-        <div className="set"><div className="grow"><b>Theme</b></div><div className="row" style={{ gap: 4 }}>{(['system', 'light', 'dark'] as const).map((t) => <button key={t} aria-pressed={s.settings.theme === t} className={`btn sm ${s.settings.theme === t ? 'primary' : ''}`} style={{ padding: '8px 12px' }} onClick={() => put({ theme: t })}>{t === 'system' ? 'Auto' : t === 'light' ? 'Light' : 'Dark'}</button>)}</div></div>
         <div className="set"><div className="grow"><b>Vibration</b><span>Small taps when you choose things</span></div><Switch on={s.settings.haptics} label="Vibration" flip={() => put({ haptics: !s.settings.haptics })} /></div>
       </section>
       <h2 className="eyebrow" style={{ margin: '26px 2px 9px' }}>Your data</h2>
