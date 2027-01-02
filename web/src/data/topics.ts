@@ -5,9 +5,11 @@ import { LIVING } from './living';
 import { LIVING2 } from './living2';
 import { LIVING3 } from './living3';
 import { SOCIETY } from './society';
+import { SOCIETY2 } from './society2';
+import { SOCIETY3 } from './society3';
 import { IDEAS } from './ideas';
 
-const ALL = [...THINGS, ...THINGS2, ...LIVING, ...LIVING2, ...LIVING3, ...SOCIETY, ...IDEAS];
+const ALL = [...THINGS, ...THINGS2, ...LIVING, ...LIVING2, ...LIVING3, ...SOCIETY, ...SOCIETY2, ...SOCIETY3, ...IDEAS];
 export const byId = Object.fromEntries(ALL.map((t) => [t.id, t])) as Record<string, Topic>;
 
 /** The order they're taught in: strong openers first, never two from the same area in a row. */
@@ -17,6 +19,8 @@ const ORDER = [
   'microwave', 'pen', 'gears', 'wing', 'hob', 'nfc', 'wifi', 'speaker', 'flask', 'engine', 'jet', 'led', 'cooker', 'motor', 'watch', 'soap', 'fibre', 'transistor', 'flash',
   'eye', 'ear', 'lungs', 'vaccine', 'dna', 'neuron', 'gut', 'kidney', 'tides', 'rainbow', 'plates', 'quake',
   'leaf', 'evolve', 'resist', 'fat', 'memory', 'cyclone', 'ice', 'greenhouse', 'ants', 'eclipse', 'stars',
+  'inflation', 'prices', 'tax', 'shares', 'trade', 'rivals', 'commons', 'auction', 'fx', 'rates', 'network', 'monopoly',
+  'herd', 'epidemic', 'bubble', 'casino', 'matching', 'container', 'bullwhip', 'segregate', 'feeds', 'crypto', 'index', 'condorcet',
 ];
 export const TOPICS: Topic[] = ORDER.map((id) => byId[id]);
 

@@ -61,7 +61,7 @@ export function Library({ nav }: { nav: Nav }) {
     <div className="page">
       <p className="eyebrow">Library · {n} of {TOPICS.length}</p>
       <h1 className="display">How things <em>actually work.</em></h1>
-      <div className="seg" role="group" aria-label="Filter">{(['all', 'things', 'living', 'society', 'ideas'] as const).map((a) => <button key={a} aria-pressed={f === a} className={f === a ? 'on' : ''} onClick={() => setF(a)}>{a === 'all' ? 'All' : AREAS[a].short}</button>)}</div>
+      <div className="seg" style={{ margin: 0, padding: 0 }} role="group" aria-label="Filter">{(['all', 'things', 'living', 'society', 'ideas'] as const).map((a) => <button key={a} aria-pressed={f === a} className={f === a ? 'on' : ''} onClick={() => setF(a)}>{a === 'all' ? 'All' : AREAS[a].short}</button>)}</div>
       <div className="stack mt" style={{ gap: 10 }}>{list.map(row)}</div>
     </div>
   );
@@ -127,7 +127,7 @@ export function Reminders() {
   return <>
     <div className="set"><div className="grow"><b>Keep reminding me</b><span>Until today’s topic is done, then silence</span></div><Switch on={n.on} label="Keep reminding me" flip={() => { buzz('tick'); put({ on: !n.on }); if (!n.on && native.alerts() !== 'on') native.askAlerts(); }} /></div>
     {n.on && <>
-      <div className="set"><div className="grow"><b>Every</b></div><div className="seg" role="group" aria-label="Hours between reminders">{EVERY.map((h) => <button key={h} aria-pressed={h === n.every} aria-label={`Every ${h} hour${h > 1 ? 's' : ''}`} onClick={() => { buzz('tick'); put({ every: h }); }}>{h}h</button>)}</div></div>
+      <div className="set"><div className="grow"><b>Every</b></div><div className="seg" style={{ margin: 0, padding: 0 }} role="group" aria-label="Hours between reminders">{EVERY.map((h) => <button key={h} className={h === n.every ? 'on' : undefined} aria-pressed={h === n.every} aria-label={`Every ${h} hour${h > 1 ? 's' : ''}`} onClick={() => { buzz('tick'); put({ every: h }); }}>{h}h</button>)}</div></div>
       <div className="set"><div className="grow"><b>From</b></div><input className="time" type="time" aria-label="First reminder" value={n.from} onChange={(e) => e.target.value && put({ from: e.target.value })} /></div>
       <div className="set"><div className="grow"><b>Until</b></div><input className="time" type="time" aria-label="No reminders after" value={n.to} onChange={(e) => e.target.value && put({ to: e.target.value })} /></div>
       <p className="small muted" style={{ margin: '4px 0 6px' }}>{all.length === 1 ? `One reminder, at ${last}.` : `That’s ${all.slice(0, -1).join(', ')} and ${last}.`}</p>
