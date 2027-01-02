@@ -156,7 +156,7 @@ async function answer() {
   busy = null; show();
 }
 
-$('topic').append(new Option('Anything at all', ''), ...TOPICS.map((t) => new Option(t.name, t.id)));
+$('topic').append(new Option('Anything at all', ''), ...[['things', 'Things'], ['living', 'Nature'], ['society', 'Society'], ['ideas', 'Ideas']].map(([id, label]) => { const g = document.createElement('optgroup'); g.label = label; g.append(...TOPICS.filter((t) => t.area === id).sort((a, b) => a.name.localeCompare(b.name)).map((t) => new Option(t.name, t.id))); return g; }));
 $('topic').onchange = (e) => { const id = e.target.value; if (id) location.hash = `topic-${id}`; else location.hash = 'start'; };
 $('new').onclick = () => reset(topic);
 $('text').oninput = fit;

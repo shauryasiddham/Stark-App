@@ -25,6 +25,12 @@ Topics return after 3, 10, 30 and 90 days to check they stuck. There are 120, th
 
 The app has no internet permission, no account and no tracking. Claude opens in a Chrome sheet on top, so Stark never sees your login. To use your own tutor, publish `tutor/out/index.html` as an artifact with the `sample` capability and put its link in `web/src/lib/native.ts`.
 
+## Install and update
+
+Every version is under [Releases](https://github.com/shauryasiddham/Stark-App/releases) as a signed APK. To be told about new ones, install [Obtainium](https://github.com/ImranR98/Obtainium) (free, open source), add `https://github.com/shauryasiddham/Stark-App` and install from there. Updates keep your streak and answers. Stark itself never goes online.
+
+To release one: raise `versionCode` and `versionName`, build a signed APK with the same key as before, and attach it to a new release. Android refuses an update signed with a different key.
+
 ## Work on it
 
 ```bash
