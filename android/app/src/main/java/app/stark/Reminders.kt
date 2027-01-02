@@ -16,7 +16,8 @@ import java.time.ZoneId
 object Reminders {
     private const val CHANNEL = "daily"
     private const val NOTE = 1
-    private const val MOST = 4 // three times of day and the last chance
+    private const val MOST = 25 // every hour of the day and the last chance
+    private const val MIDNIGHT = 99
 
     fun open(c: Context): PendingIntent = PendingIntent.getActivity(c, 0, Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE)
 
@@ -34,11 +35,11 @@ object Reminders {
             if (n == null) am.cancel(alarm(c, i, "")) else am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ms(n.first), alarm(c, i, if (n.second) "rescue" else "slot"))
         }
         // the widget turns over just after midnight
-        am.set(AlarmManager.RTC, ms(LocalDate.now().plusDays(1).atTime(0, 1)), alarm(c, MOST, "midnight"))
+        am.set(AlarmManager.RTC, ms(LocalDate.now().plusDays(1).atTime(0, 1)), alarm(c, MIDNIGHT, "midnight"))
     }
 
     fun channel(c: Context) = c.getSystemService(NotificationManager::class.java).createNotificationChannel(
-        NotificationChannel(CHANNEL, "Daily reminders", NotificationManager.IMPORTANCE_HIGH).apply { description = "Today’s question, at the times you chose" },
+        NotificationChannel(CHANNEL, "Daily reminders", NotificationManager.IMPORTANCE_HIGH).apply { description = "Today’s question, again every few hours until it’s done" },
     )
 
     fun show(c: Context, n: Plan.Note) {

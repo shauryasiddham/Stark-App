@@ -49,7 +49,7 @@ sh('input keyevent BACK'); await nap(800); check(await p.getByRole('radio').coun
 
 // leave it unfinished and wait for a real reminder
 const due = sh("date -d @$(( $(date +%s) + 130 )) +%H:%M");
-await tap(p, 'Close'); await tap(p, 'You'); await tap(p, 'Settings'); await p.getByLabel('Ride home time').fill(due); await shot('settings');
+await tap(p, 'Close'); await tap(p, 'You'); await tap(p, 'Settings'); await p.getByLabel('First reminder').fill(due); await shot('settings');
 await nap(1200); check(new RegExp(`${PKG}`).test(sh('dumpsys alarm | grep -A3 "RTC_WAKEUP.*stark"')), 'the alarm is set');
 sh('input keyevent HOME'); await nap(500); sh(`am kill ${PKG}`);
 check(await until(() => /Do you know how a zip works/.test(notes()), 220), `the ${due} reminder arrived with Stark closed`);

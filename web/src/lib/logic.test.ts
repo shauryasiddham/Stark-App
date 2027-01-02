@@ -74,12 +74,12 @@ describe('saved data', () => {
   it('refuses other files and repairs odd values', () => {
     expect(parse('nope')).toBeNull();
     expect(parse('{"v":2}')).toBeNull();
-    const s = parse('{"v":1,"done":{"zip":{"date":"2027-01-01","before":99},"gone":{}},"days":{"x":"done"},"draft":{"id":"zip","stage":"explore","step":99},"settings":{"slots":{"ride":{"time":"99:99"}}}}')!;
+    const s = parse('{"v":1,"done":{"zip":{"date":"2027-01-01","before":99},"gone":{}},"days":{"x":"done"},"draft":{"id":"zip","stage":"explore","step":99},"settings":{"nag":{"from":"99:99","every":7}}}')!;
     expect(s.done.zip.before).toBe(7);
     expect(Object.keys(s.done)).toEqual(['zip']);
     expect(s.days).toEqual({});
     expect(s.draft!.step).toBe(byId.zip.steps.length - 1);
-    expect(s.settings.slots.ride.time).toBe('14:15');
+    expect(s.settings.nag).toEqual({ on: true, every: 2, from: '14:15', to: '21:00' });
   });
 });
 

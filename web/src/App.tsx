@@ -32,7 +32,7 @@ function Welcome() {
         <div className="view" style={{ paddingTop: 'calc(var(--top) + 24px)' }}>
           <p className="eyebrow">One thing a day</p>
           <h1 className="display">When should I <em>bother you?</em></h1>
-          <p className="lede" style={{ marginBottom: 18 }}>It takes about five minutes. Choose one, or more. You can change this in Settings.</p>
+          <p className="lede" style={{ marginBottom: 18 }}>A topic takes about five minutes. Stark asks again every few hours, and stops the moment you’ve done it.</p>
           <div className="card"><Reminders /></div>
         </div>
         <div className="foot"><button className="btn primary wide" onClick={() => { if (native.alerts() !== 'on') native.askAlerts(); update((s) => ({ ...s, ready: true })); }}>Start<ArrowRight /></button></div>

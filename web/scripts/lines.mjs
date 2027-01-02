@@ -1,14 +1,15 @@
-// A contact sheet of what every tapped sentence ends up showing: node scripts/lines.mjs <outdir> <part>/<parts> (needs vite on 5199)
+// A contact sheet of what every tapped sentence ends up showing: node scripts/lines.mjs <outdir> <part>/<parts> [id,id] (needs vite on 5199)
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 const { chromium } = createRequire(import.meta.url)('playwright');
-const [out, part = '1/1'] = process.argv.slice(2), [k, n] = part.split('/').map(Number);
+const [out, part = '1/1', only] = process.argv.slice(2), [k, n] = part.split('/').map(Number);
 mkdirSync(out, { recursive: true });
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const p = await b.newPage({ viewport: { width: 1320, height: 800 } });
 p.on('pageerror', (e) => console.log('PROBLEM', e.message)); p.on('console', (m) => m.type() === 'error' && console.log('PROBLEM', m.text()));
 await p.goto('http://localhost:5199/');
-const ids = await p.evaluate(async () => (await import('/src/data/topics.ts')).TOPICS.map((t) => t.id));
+let ids = await p.evaluate(async () => (await import('/src/data/topics.ts')).TOPICS.map((t) => t.id));
+if (only) ids = only.split(',');
 for (const [i, id] of ids.entries()) {
   if (i % n !== k - 1) continue;
   await p.evaluate(async (id) => {

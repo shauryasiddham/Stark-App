@@ -2,7 +2,10 @@ import { TOPICS, byId } from '../data/topics';
 import { themeOf, type ThemeId } from '../data/themes';
 import { addDays, asDate, dayKey, daysBetween } from './dates';
 
-export type Slot = 'morning' | 'ride' | 'evening';
+/** Keep asking every few hours between two times, until the day's topic is done. */
+export interface Nag { on: boolean; every: number; from: string; to: string }
+/** Hours between reminders you can pick. */
+export const EVERY = [1, 2, 3, 4];
 export interface Settings {
   /** Follow the phone, or stay with your day or night theme. */
   theme: 'system' | 'light' | 'dark';
@@ -10,7 +13,7 @@ export interface Settings {
   night: ThemeId;
   /** How much of a lesson the model takes up, from 0 to 1. */
   split: number;
-  slots: Record<Slot, { on: boolean; time: string }>;
+  nag: Nag;
   /** A last nudge at night, only when the day isn't done. */
   rescue: boolean;
   haptics: boolean;
@@ -45,7 +48,7 @@ export interface State {
 
 export const fresh = (): State => ({
   v: 1, ready: false, done: {}, days: {}, freezes: 1, ideas: [], draft: null,
-  settings: { theme: 'system', day: 'mist', night: 'void', split: 0.5, slots: { morning: { on: false, time: '06:15' }, ride: { on: true, time: '14:15' }, evening: { on: false, time: '20:30' } }, rescue: true, haptics: true },
+  settings: { theme: 'system', day: 'mist', night: 'void', split: 0.5, nag: { on: true, every: 2, from: '14:15', to: '21:00' }, rescue: true, haptics: true },
 });
 export const draft = (id: string): Draft => ({ id, stage: 'rate', before: 0, after: 0, text: '', ticks: [], pick: -1, idea: '', step: 0 });
 
@@ -74,7 +77,10 @@ export function parse(raw: string): State | null {
   if (typeof t.split === 'number' && t.split >= SPLIT[0] && t.split <= SPLIT[1]) s.settings.split = t.split;
   if (typeof t.rescue === 'boolean') s.settings.rescue = t.rescue;
   if (typeof t.haptics === 'boolean') s.settings.haptics = t.haptics;
-  for (const k of ['morning', 'ride', 'evening'] as Slot[]) { const x = obj(t.slots) ? t.slots[k] : null; if (obj(x)) { if (typeof x.on === 'boolean') s.settings.slots[k].on = x.on; if (typeof x.time === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(x.time)) s.settings.slots[k].time = x.time; } }
+  const time = (x: unknown): x is string => typeof x === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(x), n = s.settings.nag;
+  if (obj(t.nag)) { const g = t.nag; if (typeof g.on === 'boolean') n.on = g.on; if (EVERY.includes(g.every as number)) n.every = g.every as number; if (time(g.from)) n.from = g.from; if (time(g.to)) n.to = g.to; }
+  // before 1.2 there were three fixed times: start from the earliest one that was on
+  else if (obj(t.slots)) { const on = Object.values(t.slots).filter(obj).filter((x) => x.on === true && time(x.time)).map((x) => x.time as string).sort(); if (on.length) n.from = on[0]; else if (Object.values(t.slots).some((x) => obj(x) && x.on === false)) n.on = false; }
   return s;
 }
 
@@ -145,6 +151,12 @@ export function nudge(text: string) {
   return 'That’s a real attempt. Any step you skipped?';
 }
 
+/** The times of day to ask. Ends before it starts means one reminder only. */
+export function times({ on, every, from, to }: Nag) {
+  const mins = (x: string) => +x.slice(0, 2) * 60 + +x.slice(3), out: string[] = [];
+  if (on) for (let m = mins(from); !out.length || m <= mins(to); m += every * 60) out.push(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
+  return out;
+}
 export interface Plan { slots: string[]; rescue: string | null; doneOn: string; streak: number; freezes: number; dark: boolean | null; teasers: { title: string; text: string }[] }
 /** What the phone needs to remind you without opening the app. */
 export function plan(s: State, today = dayKey()): Plan {
@@ -153,7 +165,7 @@ export function plan(s: State, today = dayKey()): Plan {
   const teasers = list.map((t) => ({ title: `Do you know ${t.ask}?`, text: t.hook }));
   if (!teasers.length) teasers.push({ title: back ? `Can you still explain ${back.ask}?` : 'Can you still explain it?', text: 'One minute from memory keeps your streak.' });
   return {
-    slots: Object.values(s.settings.slots).filter((x) => x.on).map((x) => x.time), rescue: s.settings.rescue ? '21:00' : null,
+    slots: times(s.settings.nag), rescue: s.settings.rescue ? '21:00' : null,
     doneOn: Object.keys(s.days).filter((k) => s.days[k] === 'done').sort().at(-1) ?? '', streak: streak(s.days, today), freezes: s.freezes,
     dark: s.settings.theme === 'system' ? null : s.settings.theme === 'dark', teasers,
   };

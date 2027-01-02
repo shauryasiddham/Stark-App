@@ -4,7 +4,7 @@ import { AREAS, type Area, type Topic } from '../data/types';
 import { TOPICS, byId } from '../data/topics';
 import { THEMES } from '../data/themes';
 import { addDays, asDate, dayKey } from '../lib/dates';
-import { best, dueList, fresh, illusion, niceDate, parse, roll, streak, todays, type Slot, type State } from '../lib/logic';
+import { best, dueList, fresh, illusion, niceDate, parse, roll, streak, times, todays, EVERY, type Nag, type State } from '../lib/logic';
 import { native } from '../lib/native';
 import { useStore } from '../lib/store';
 import { Scene } from './Scene';
@@ -119,15 +119,20 @@ export function You({ nav }: { nav: Nav }) {
   );
 }
 
-const SLOTS: Record<Slot, [string, string]> = { morning: ['Morning', 'On your way out'], ride: ['Ride home', 'Heading back'], evening: ['Evening', 'Winding down'] };
 const Switch = ({ on, label, flip }: { on: boolean; label: string; flip(): void }) => <button className="switch" role="switch" aria-checked={on} aria-label={label} onClick={flip} />;
 
 export function Reminders() {
-  const { s, update, buzz } = useStore();
-  const put = (k: Slot, x: Partial<{ on: boolean; time: string }>) => update((o) => ({ ...o, settings: { ...o.settings, slots: { ...o.settings.slots, [k]: { ...o.settings.slots[k], ...x } } } }));
-  return <>{(Object.keys(SLOTS) as Slot[]).map((k) => { const v = s.settings.slots[k]; return (
-    <div className="set" key={k}><div className="grow"><b>{SLOTS[k][0]}</b><span>{SLOTS[k][1]}</span></div><input className="time" type="time" aria-label={`${SLOTS[k][0]} time`} value={v.time} disabled={!v.on} onChange={(e) => e.target.value && put(k, { time: e.target.value })} /><Switch on={v.on} label={`${SLOTS[k][0]} reminder`} flip={() => { buzz('tick'); put(k, { on: !v.on }); if (!v.on && native.alerts() !== 'on') native.askAlerts(); }} /></div>
-  ); })}</>;
+  const { s, update, buzz } = useStore(), n = s.settings.nag, all = times(n), last = all.at(-1);
+  const put = (x: Partial<Nag>) => update((o) => ({ ...o, settings: { ...o.settings, nag: { ...o.settings.nag, ...x } } }));
+  return <>
+    <div className="set"><div className="grow"><b>Keep reminding me</b><span>Until today’s topic is done, then silence</span></div><Switch on={n.on} label="Keep reminding me" flip={() => { buzz('tick'); put({ on: !n.on }); if (!n.on && native.alerts() !== 'on') native.askAlerts(); }} /></div>
+    {n.on && <>
+      <div className="set"><div className="grow"><b>Every</b></div><div className="seg" role="group" aria-label="Hours between reminders">{EVERY.map((h) => <button key={h} aria-pressed={h === n.every} aria-label={`Every ${h} hour${h > 1 ? 's' : ''}`} onClick={() => { buzz('tick'); put({ every: h }); }}>{h}h</button>)}</div></div>
+      <div className="set"><div className="grow"><b>From</b></div><input className="time" type="time" aria-label="First reminder" value={n.from} onChange={(e) => e.target.value && put({ from: e.target.value })} /></div>
+      <div className="set"><div className="grow"><b>Until</b></div><input className="time" type="time" aria-label="No reminders after" value={n.to} onChange={(e) => e.target.value && put({ to: e.target.value })} /></div>
+      <p className="small muted" style={{ margin: '4px 0 6px' }}>{all.length === 1 ? `One reminder, at ${last}.` : `That’s ${all.slice(0, -1).join(', ')} and ${last}.`}</p>
+    </>}
+  </>;
 }
 
 /** Every theme, each drawn in its own colours and font. */
