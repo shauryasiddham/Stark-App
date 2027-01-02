@@ -19,12 +19,15 @@ export function Lesson({ t, n, big, onBig, extra, children }: { t: Topic; n: num
 
   const keep = (x: number) => update((o) => ({ ...o, settings: { ...o.settings, split: Math.min(SPLIT[1], Math.max(SPLIT[0], x)) } }));
   const at = (e: PointerEvent) => { const b = box.current!.getBoundingClientRect(); return Math.min(SPLIT[1], Math.max(SPLIT[0], (e.clientY - b.top) / b.height)); };
-  const drop = () => { if (drag !== null) { keep(drag); setDrag(null); } };
+  // the finger can be ahead of what's been drawn, so go by the finger
+  const hand = useRef<number | null>(null);
+  const move = (e: PointerEvent) => { if (hand.current !== null) setDrag((hand.current = at(e))); };
+  const drop = () => { if (hand.current !== null) keep(hand.current); hand.current = null; setDrag(null); };
   return (
     <div className={`explore ${big ? 'big' : ''}`} ref={box} style={{ '--split': `${size * 100}%` } as CSSProperties}>
       <Scene id={t.id} cam={step.cam} set={step.set} label={`3D model: ${t.name}`} onControls={setApi} line={on} big={big} onBig={onBig} />
       {!big && <div className="grip" role="separator" aria-orientation="horizontal" aria-label="Size of the model. Drag, or use the arrow keys" aria-valuemin={SPLIT[0] * 100} aria-valuemax={SPLIT[1] * 100} aria-valuenow={Math.round(size * 100)} tabIndex={0}
-        onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); buzz('tick'); setDrag(size); }} onPointerMove={(e) => drag !== null && setDrag(at(e))} onPointerUp={drop} onPointerCancel={drop}
+        onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); buzz('tick'); setDrag((hand.current = size)); }} onPointerMove={move} onPointerUp={(e) => { move(e); drop(); }} onPointerCancel={drop}
         onKeyDown={(e) => { const d = e.key === 'ArrowDown' ? 0.05 : e.key === 'ArrowUp' ? -0.05 : 0; if (d) { e.preventDefault(); keep(size + d); } }}><i /></div>}
       <div className="panel" ref={panel}>
         {big ? on && <p className="small soft caption"><Rich>{on.say.x}</Rich></p> : (

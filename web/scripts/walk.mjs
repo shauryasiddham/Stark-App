@@ -33,8 +33,8 @@ for (let i = 2; i < 9; i++) { const next = p.getByRole('button', { name: 'Next',
 const canvas = () => p.locator('.stage canvas').boundingBox();
 await p.locator('.lines button').first().click(); await shot('line', 1500);
 const g = await p.locator('.grip').boundingBox(), before = (await canvas()).height;
-await p.mouse.move(g.x + g.width / 2, g.y + 12); await p.mouse.down(); await p.mouse.move(g.x + g.width / 2, g.y + 130, { steps: 6 }); await p.mouse.up(); await shot('bigger');
-if ((await canvas()).height < before + 80) bad.push('dragging did not make the model bigger');
+await p.mouse.move(g.x + g.width / 2, g.y + 12); await p.mouse.down(); await p.mouse.move(g.x + g.width / 2, g.y + 130); await p.mouse.up(); await shot('bigger');
+if ((await canvas()).height < before + 110) bad.push('dragging did not make the model bigger');
 await tap('Make the model fill'); await shot('full');
 if (await p.evaluate(() => [window.starkBack(), 0][0]) !== true || (await p.waitForTimeout(300), await p.locator('.explore.big').count())) bad.push('back did not leave full screen');
 const box = await canvas();
