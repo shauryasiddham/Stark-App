@@ -163,7 +163,7 @@ export class Stage {
   }
 
   private glow(parts: THREE.Object3D[]) {
-    const mine = new Set<THREE.Object3D>(), shared = new Set<THREE.Material>(), color = getComputedStyle(this.host).getPropertyValue('--accent').trim() || '#c2552d';
+    const mine = new Set<THREE.Object3D>(), shared = new Set<THREE.Material>(), css = getComputedStyle(this.host), color = css.getPropertyValue('--glow').trim() || '#c2552d';
     for (const p of parts) p.traverse((o) => mine.add(o));
     this.root.traverse((o) => { if (!mine.has(o) && (o as THREE.Mesh).material) shared.add((o as THREE.Mesh).material as THREE.Material); });
     for (const o of mine) {
