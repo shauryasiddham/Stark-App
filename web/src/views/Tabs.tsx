@@ -46,7 +46,8 @@ export function Today({ nav }: { nav: Nav }) {
 export function Library({ nav }: { nav: Nav }) {
   const { s } = useStore();
   const [f, setF] = useState<Area | 'all'>('all');
-  const list = TOPICS.filter((t) => f === 'all' || t.area === f), n = Object.keys(s.done).length;
+  const [q, setQ] = useState(''), words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const list = TOPICS.filter((t) => (f === 'all' || t.area === f) && words.every((w) => `${t.name} ${t.ask} ${t.hook}`.toLowerCase().includes(w))), n = Object.keys(s.done).length;
   const row = (t: Topic) => {
     const d = s.done[t.id], gap = d ? d.before - d.after : 0;
     return (
@@ -62,7 +63,8 @@ export function Library({ nav }: { nav: Nav }) {
       <p className="eyebrow">Library · {n} of {TOPICS.length}</p>
       <h1 className="display">How things <em>actually work.</em></h1>
       <div className="seg" style={{ margin: 0, padding: 0 }} role="group" aria-label="Filter">{(['all', 'things', 'living', 'society', 'ideas'] as const).map((a) => <button key={a} aria-pressed={f === a} className={f === a ? 'on' : ''} onClick={() => setF(a)}>{a === 'all' ? 'All' : AREAS[a].short}</button>)}</div>
-      <div className="stack mt" style={{ gap: 10 }}>{list.map(row)}</div>
+      <input type="search" className="find" aria-label="Search topics" placeholder="Search topics" value={q} onChange={(e) => setQ(e.target.value)} />
+      <div className="stack" style={{ gap: 10 }}>{list.map(row)}{!list.length && <p className="soft" style={{ padding: '18px 4px' }}>Nothing matches “{q}”{f !== 'all' && ` in ${AREAS[f].short}`}.</p>}</div>
     </div>
   );
 }

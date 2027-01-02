@@ -12,7 +12,7 @@ People feel they know how a zip, a fridge or a bank works until someone asks the
 6. **Use it** on a new problem
 7. **Improve it**: one rough idea for your workshop
 
-Topics return after 3, 10, 30 and 90 days to check they stuck. There are 30 so far, across everyday things, nature, society, and thinking traps.
+Topics return after 3, 10, 30 and 90 days to check they stuck. There are 120, thirty each on everyday things, nature, society, and thinking traps.
 
 ## How it's built
 

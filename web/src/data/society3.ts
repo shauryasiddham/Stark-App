@@ -17,6 +17,7 @@ export const SOCIETY3: Topic[] = [
       ] },
       { t: 'The magic number', cam: [0, 42, 9], set: { vax: 0.6, r0: 2 }, say: [
         { x: 'Past a certain point, each case leads to **less than one** more. Then it fizzles out.', at: 'People', from: { vax: 0.4 }, to: { vax: 0.6 }, act: 'go' },
+        { x: 'You don’t need everyone. You need **enough**, and how many depends on how catchy it is.', at: 'People' },
       ], ex: { q: 'What share of people must be protected?', a: ['Say each person would infect 4 others.', 'You want that to be 1 or less.', 'So 3 of those 4 must be protected: 3 ÷ 4 = 75%.', 'In general: 1 − 1 ÷ R.'], so: 'For measles, where one person infects about 15: 1 − 1/15 = 93%. That’s why even a small drop in vaccination brings it back.' } },
       { t: 'A very catchy one', cam: [-6, 40, 9], set: { vax: 0.6, r0: 15 }, say: [
         { x: 'Now make it as catchy as **measles**. The same 60% isn’t nearly enough.', at: 'People', from: { r0: 4 }, to: { r0: 15 }, act: 'go' },
@@ -93,7 +94,7 @@ export const SOCIETY3: Topic[] = [
     ],
     points: ['A new thing makes its worth hard to judge', 'Rising prices attract buyers, and that raises prices', 'People buy to sell on, not to keep', 'When new buyers run out, it stops rising', 'Then everyone sells at once'],
     quiz: { q: 'A friend says, “It’s gone up every month for a year, so it’s safe.” What’s wrong with that?', a: ['Nothing', 'A rising price is the thing that brings in buyers, and it says nothing about what it’s worth', 'A year is too short', 'They should wait for month 13'], right: 1, why: 'Every bubble in history looked like that right up to the top. Ask what it earns, or what it’s used for.' },
-    build: 'You want to start an AI business. Some say AI is a bubble. Suppose they’re right: what kind of business would survive the crash?',
+    build: 'Some say AI is a bubble. Suppose they’re right: what kind of business would survive the crash?',
     more: ['What really happened with Dutch tulips?', 'What caused the 2008 crash?', 'What is a pump and dump?'],
     fine: 'The curve is a typical shape, not real data. And it’s only easy to call something a bubble afterwards.',
   },
@@ -180,7 +181,7 @@ export const SOCIETY3: Topic[] = [
       { t: 'One box', cam: [4, 20, 10.5], set: { load: 0.3, box: 1 }, say: [
         { x: 'A truck driver, Malcom McLean, was tired of waiting. Why not lift the **whole box** off the truck?', at: 'Containers', from: { load: 0.1, box: 0 }, to: { load: 0.1, box: 1 } },
         { x: 'Now a **crane** moves 20 tonnes in a couple of minutes, and nobody touches what’s inside.', at: 'Crane', from: { load: 0.1, box: 1 }, to: { load: 1, box: 1 } },
-      ], ex: { q: 'How much cheaper was it?', a: ['In 1956, loading loose cargo cost $5.86 a ton.', 'McLean’s first container ship did it for 15.8 cents.', '5.86 ÷ 0.158 = 37.'], so: 'About 37 times cheaper, overnight. Few inventions have ever managed that.' } },
+      ], ex: { q: 'How much cheaper was it?', a: ['In 1956, loading loose cargo cost $5.83 a ton.', 'McLean’s first container ship did it for 15.8 cents.', '5.83 ÷ 0.158 = 37.'], so: 'About 37 times cheaper, overnight. Few inventions have ever managed that.' } },
       { t: 'The boring bit that mattered', cam: [0, 20, 9], set: { load: 0.7, box: 1 }, say: [
         { x: 'At first each company had its **own size**. So boxes only fitted their own ships and cranes.', at: 'Containers' },
         { x: 'In the 1960s, everybody agreed: same width, same **corners**. McLean gave away his corner design so that they’d use it.', at: 'Containers' },
@@ -189,7 +190,7 @@ export const SOCIETY3: Topic[] = [
       { t: 'What it did', cam: [6, 22, 10.5], set: { load: 1, box: 1 }, say: [
         { x: 'When shipping costs almost nothing, it stops mattering **where** things are made. A phone’s parts cross oceans several times.', at: 'Sea' },
         { x: 'Old docks in London and New York **died**. Their workers lost a way of life in about ten years.', at: 'Dock' },
-        { x: 'Singapore **gambled**. It opened a container port in 1972, before many container ships came this way. It’s now the world’s second busiest.', at: 'Crane' },
+        { x: 'Singapore **gambled**. It opened a container port in 1972, before many container ships came this way. It’s now one of the three busiest in the world.', at: 'Crane' },
       ] },
       { t: 'The weak spot', cam: [0, 24, 11], set: { load: 1, box: 1 }, say: [
         { x: 'In 2021 one ship, the Ever Given, got **stuck** in the Suez Canal for six days and held up about 12% of world trade.', at: 'Ship' },
@@ -266,7 +267,7 @@ export const SOCIETY3: Topic[] = [
     ],
     points: ['Each person wants only some neighbours like them', 'If they have too few, they move', 'Each move changes other people’s neighbourhoods', 'So moves set off more moves', 'The result is far more divided than anyone asked for'],
     quiz: { q: 'At lunch, friends of the same year sit together, though most say they’d like to mix. What’s the lesson here?', a: ['They’re lying', 'A small wish not to be the only one can be enough to cause it', 'Mixing is impossible', 'The tables are too small'], right: 1, why: '“I don’t want to be the only Sec 2 at the table” is a mild wish. When everyone has it, you get separate tables.' },
-    build: 'You’re a junior leader in your CCA, and the year groups never mix. Change the situation, without telling anyone to mix. What’s your 20%?',
+    build: 'Imagine a club where the year groups never mix. Change the situation, without telling anyone to mix. What’s your 20%?',
     more: ['Who was Thomas Schelling?', 'Do social networks split people the same way?', 'How do HDB ethnic quotas work?'],
     fine: 'Based on Thomas Schelling’s 1971 model. It shows what can happen, not why any real place looks the way it does.',
   },
@@ -301,7 +302,7 @@ export const SOCIETY3: Topic[] = [
     ],
     points: ['It tracks how long you stop, not just likes', 'It shows more of what held you', 'That loop makes small tastes take over', 'It aims for time spent, not for what you’d choose', 'Scrolling past quickly is a vote as well'],
     quiz: { q: 'You keep watching videos that annoy you so you can complain about them to friends. What will the app do?', a: ['Show you fewer', 'Show you more', 'Nothing', 'Ask why'], right: 1, why: 'Watching is watching. It can’t see your face or read your reasons. To get fewer, leave quickly.' },
-    build: 'You’ve cut down on Shorts already. Design a feed you’d want: what number would it try to raise instead of watch time, and how would you measure it?',
+    build: 'Design a feed you’d want: what number would it try to raise instead of watch time, and how would you measure it?',
     more: ['How does YouTube rank Shorts?', 'What is a filter bubble, and is it real?', 'How do apps make money from attention?'],
     fine: 'Real systems use thousands of clues and several steps. Companies don’t publish the details. The loop shown here is the core of it.',
   },
@@ -404,7 +405,7 @@ export const SOCIETY3: Topic[] = [
     ],
     points: ['Each person can rank all the options clearly', 'Yet the majority can go in a circle', 'Then no option beats all the others', 'The order of votes decides the winner', 'No voting system avoids every problem'],
     quiz: { q: 'You’re chairing a meeting and want option C. Two votes will be held, with the loser dropped each time. There’s a circle like this one. What do you do?', a: ['Put C in the first vote', 'Bring C in last', 'It doesn’t matter', 'Ask for a show of hands'], right: 1, why: 'In a circle, whatever C beats will win the first round if you set it up properly, and then C beats it. Watch for other people doing this.' },
-    build: 'Your CCA has to choose between three ideas. Write the voting rules before anyone knows the options. How will you deal with a circle?',
+    build: 'A club has to choose between three ideas. Write the voting rules before anyone knows the options. How will you deal with a circle?',
     more: ['What is ranked-choice voting?', 'How does Singapore’s system pick a winner?', 'Is there a sport where teams beat each other in a circle?'],
     fine: 'Spotted by the Marquis de Condorcet in 1785.',
   },

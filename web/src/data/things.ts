@@ -252,7 +252,7 @@ export const THINGS: Topic[] = [
   },
   {
     id: 'dslr', area: 'things', name: 'DSLR camera', ask: 'what happens when you press the shutter button',
-    hook: 'You’ve heard your Nikon go clack. What actually moved?',
+    hook: 'You’ve heard a camera go clack. What actually moved?',
     nudge: 'How does light reach your eye? What has to move before the sensor can see?',
     gist: 'A mirror sends the view up to your eye. Press the button and it flips away, and two curtains let light onto the sensor for a set time.',
     steps: [

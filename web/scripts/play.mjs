@@ -1,10 +1,11 @@
 // Opens every topic and pushes every control to its limits: node scripts/play.mjs <outdir> <light|dark> <part>/<parts>
+// ONLY=zip,lock checks just those topics
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync } from 'node:fs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const [out, theme = 'dark', part = '1/1'] = process.argv.slice(2), [k, n] = part.split('/').map(Number);
 mkdirSync(out, { recursive: true });
-const ids = [...readFileSync('src/data/topics.ts', 'utf8').match(/const ORDER = \[([\s\S]*?)\]/)[1].matchAll(/'(\w+)'/g)].map((m) => m[1]);
+const ids = [...readFileSync('src/data/topics.ts', 'utf8').match(/const ORDER = \[([\s\S]*?)\]/)[1].matchAll(/'(\w+)'/g)].map((m) => m[1]), only = process.env.ONLY?.split(',') ?? ids;
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const p = await b.newPage({ viewport: { width: 340, height: 700 }, colorScheme: theme, hasTouch: true });
 let now = ''; const bad = [];
@@ -14,10 +15,10 @@ const day = '2026-01-01', done = Object.fromEntries(ids.map((id) => [id, { date:
 await p.addInitScript((s) => { localStorage.stark = s; }, JSON.stringify({ v: 1, ready: true, done, days: { [day]: 'done' } }));
 await p.goto(process.env.BASE ?? 'http://localhost:5198/');
 await p.getByRole('button', { name: 'Library' }).click();
-for (const [i, id] of ids.entries()) {
+for (const [i, id] of only.entries()) {
   if (i % n !== k - 1) continue;
   now = id;
-  await p.locator('.topic').nth(i).click();
+  await p.locator('.topic').nth(ids.indexOf(id)).click();
   await p.waitForSelector('.stage canvas', { timeout: 15000 }); await p.waitForTimeout(500);
   const next = p.getByRole('button', { name: 'Next step' });
   for (;;) {

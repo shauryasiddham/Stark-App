@@ -131,7 +131,7 @@ export const LIVING: Topic[] = [
     ],
     points: ['The Moon is lit by the Sun', 'Half of it is always lit', 'The Moon goes around Earth in about a month', 'We see different amounts of the lit half', 'It isn’t Earth’s shadow (that’s a lunar eclipse)'],
     quiz: { q: 'You see a full moon. Roughly when did it rise?', a: ['Around sunrise', 'Around noon', 'Around sunset', 'At midnight'], right: 2, why: 'A full moon is opposite the Sun, so it rises as the Sun sets. If someone paints a full moon high up at sunset, it’s wrong.' },
-    build: 'Moon photos on a phone come out as a white blob. Using what you know about how it’s lit, when should you shoot it and how should you set your Nikon?',
+    build: 'Moon photos on a phone come out as a white blob. Using what you know about how it’s lit, when should you shoot it and how should you set the camera?',
     more: ['Why do we only ever see one side of the Moon?', 'How does the Moon cause tides?', 'What settings should I use to photograph the Moon?'],
     fine: 'Shown the way textbooks do, from the northern half of the world. From Singapore, the Moon often looks tipped on its side, like a bowl.',
   },

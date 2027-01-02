@@ -225,6 +225,7 @@ export const LIVING3: Topic[] = [
       ] },
       { t: 'How much floats', cam: [-4, 4, 5.5, 2.5, 0, 0], set: { temp: 0.15, sink: 0 }, say: [
         { x: 'Only about a **tenth** of the ice sticks out.', at: 'Ice cube' },
+        { x: 'It sinks just far enough to push aside **its own weight** of water, and then it stops.', at: 'Liquid water' },
       ], ex: { q: 'Exactly how much of an iceberg can you see?', a: ['Ice weighs 917 kg per cubic metre. Sea water weighs about 1,025.', 'Floating means the water pushed aside weighs the same as the ice.', 'Share under water = 917 ÷ 1,025 = 0.895.'], so: 'About 89% is under water, and 11% shows. In fresh water it’s about 8%.' } },
       { t: 'Why it matters', cam: [4, 4, 6.5, 2.2, 0, 0], set: { temp: 0.15, sink: 0 }, say: [
         { x: 'Ice sits on top of a lake like a **lid**, and keeps the cold out.', at: 'Liquid water' },

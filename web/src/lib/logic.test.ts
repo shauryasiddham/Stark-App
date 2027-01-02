@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { THEMES } from '../data/themes';
 import { TOPICS, answerOrder, byId } from '../data/topics';
 import { addDays, dayKey, daysBetween } from './dates';
-import { best, draft, dueList, finish, fresh, mark, nextTopic, nudge, parse, plan, review, roll, streak, type State } from './logic';
+import { best, draft, dueList, finish, fresh, mark, nextTopic, nudge, parse, plan, review, roll, streak, times, type State } from './logic';
 import { isRed, mapCells, seats } from '../three/scenes/society';
 
 const D = '2027-01-10';
@@ -84,8 +84,9 @@ describe('saved data', () => {
 });
 
 describe('topics', () => {
-  it('has 30, each complete, each taught once', () => {
-    expect(new Set(TOPICS.map((t) => t.id)).size).toBe(30);
+  it('has 120, 30 in each area, each complete, each taught once', () => {
+    expect(new Set(TOPICS.map((t) => t.id)).size).toBe(120);
+    for (const a of ['things', 'living', 'society', 'ideas']) expect(TOPICS.filter((t) => t.area === a).length, a).toBe(30);
     for (const t of TOPICS) {
       expect(t.steps.length, t.id).toBeGreaterThanOrEqual(4);
       expect(t.points.length, t.id).toBe(5);
@@ -98,7 +99,7 @@ describe('topics', () => {
   it('never gives away answers by position', () => {
     const n = [0, 0, 0, 0];
     TOPICS.forEach((t) => n[answerOrder(t).indexOf(t.quiz.right)]++);
-    expect(Math.min(...n)).toBeGreaterThan(4);
+    expect(Math.min(...n)).toBeGreaterThan(15);
   });
   it('doesn’t teach the same area two days running', () => TOPICS.forEach((t, i) => i && expect(t.area, t.id).not.toBe(TOPICS[i - 1].area)));
   it('draws election maps that are fair to count: five districts of ten', () => {
@@ -143,5 +144,12 @@ describe('themes', () => {
     const old = JSON.parse(JSON.stringify(fresh()));
     Object.assign(old.settings, { night: 'sage', day: 'nope', split: 9 });
     expect(parse(JSON.stringify(old))!.settings).toMatchObject({ night: 'void', day: 'mist', split: 0.5 });
+  });
+});
+
+describe('reminders', () => {
+  it('repeat through the day and stop at the end time', () => {
+    expect(times({ on: true, every: 2, from: '14:15', to: '21:00' })).toEqual(['14:15', '16:15', '18:15', '20:15']);
+    expect(times({ on: false, every: 2, from: '14:15', to: '21:00' })).toEqual([]);
   });
 });

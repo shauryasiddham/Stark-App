@@ -132,7 +132,7 @@ export const SOCIETY2: Topic[] = [
     ],
     points: ['A share is a slice of a company', 'You usually buy it from another person', 'It entitles you to a slice of future profits', 'The price follows what people expect', 'You can lose all you put in, but no more'],
     quiz: { q: 'Company A’s shares cost $10 and B’s cost $200. Which company is bigger?', a: ['B', 'You can’t tell without the number of shares', 'A', 'They’re the same'], right: 1, why: 'Size is price × number of shares. A with a billion shares is worth $10 billion. B with a million is worth $200 million.' },
-    build: 'You want to start an AI business one day. You’d own it with a friend. How would you split the slices, and what if one of you stops working after a month?',
+    build: 'Imagine starting a company with a friend. How would you split the slices, and what if one of you stops working after a month?',
     more: ['What does short selling mean?', 'Why do companies go public?', 'How old do I need to be to buy shares in Singapore?'],
     fine: 'This is how shares work, not advice on buying any.',
   },
@@ -335,7 +335,7 @@ export const SOCIETY2: Topic[] = [
       ] },
       { t: 'Why it reaches you here', cam: [2, 14, 10.5], set: { rate: 0.35 }, say: [
         { x: 'Singapore doesn’t set its own rate. Money moves freely, so ours mostly **follows America’s**.', at: 'Central bank' },
-        { x: 'So a decision in Washington shows up in a **flat in Woodlands**.', at: 'Monthly home loan', from: { rate: 0.2 }, to: { rate: 0.6 } },
+        { x: 'So a decision in Washington shows up in a **flat in Singapore**.', at: 'Monthly home loan', from: { rate: 0.2 }, to: { rate: 0.6 } },
       ] },
     ],
     points: ['Interest is the price of borrowing', 'A higher rate means less borrowing and more saving', 'So people and companies spend less', 'With fewer buyers, prices rise more slowly', 'It takes one to two years, and can cost jobs'],
@@ -356,6 +356,7 @@ export const SOCIETY2: Topic[] = [
       ] },
       { t: 'It grows faster than you', cam: [6, 36, 10], set: { people: 5, rival: 0, move: 0 }, say: [
         { x: 'Keep going. People go up steadily, but the **pairs** shoot up.', at: 'Possible chats', from: { people: 3 }, to: { people: 20 } },
+        { x: 'Each newcomer adds one person, but a possible chat with **everyone** already there.', at: 'Possible chats' },
       ], ex: { q: 'How many pairs are there among 20 people?', a: ['Each of the 20 can talk to 19 others: 20 × 19 = 380.', 'But that counts each pair twice, once from each end.', '380 ÷ 2 = 190.', 'For 10 people: 10 × 9 ÷ 2 = 45.'], so: 'Twice the people, but over four times the pairs. Most pairs never chat, so the real value grows less than this, but still faster than the number of people.' } },
       { t: 'A better app arrives', cam: [0, 36, 11, 0.2, 0, 0], set: { people: 16, rival: 1, move: 0 }, say: [
         { x: 'A rival launches. It’s nicer and has no ads. And it’s **empty**.', at: 'A better new app', from: { people: 16, rival: 0 }, to: { people: 16, rival: 1 } },
