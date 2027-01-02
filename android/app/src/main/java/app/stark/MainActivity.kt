@@ -117,7 +117,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun night() = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
-    private fun inset() = web.evaluateJavascript("document.documentElement.style.setProperty('--top','${css(top)}');document.documentElement.style.setProperty('--bottom','${css(bottom)}')", null)
+    private fun inset() = web.evaluateJavascript("(e=>{if(e){e.style.setProperty('--top','${css(top)}');e.style.setProperty('--bottom','${css(bottom)}')}})(document.documentElement)", null)
     private fun css(v: Float) = String.format(Locale.ROOT, "%.1fpx", v)
     private fun tell() = web.evaluateJavascript("window.dispatchEvent(new Event('stark-back'))", null)
 

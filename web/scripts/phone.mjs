@@ -83,6 +83,7 @@ if (release) {
   check(Number(sh("dumpsys alarm | grep -c 'Alarm{.*app.stark}' || true")) >= 2, 'the release build runs and sets its reminders');
 }
 const log = adb('logcat', '-d', '-b', 'crash').toString();
-check(!log.includes('app.stark'), 'no crashes'); if (log.includes('app.stark')) console.log(log.slice(0, 4000));
+check(!log.includes('app.stark'), 'no crashes');
+check(!/Uncaught.*appassets/.test(adb('logcat', '-d', '-s', 'chromium:I') || ''), 'no errors inside the app'); if (log.includes('app.stark')) console.log(log.slice(0, 4000));
 console.log(bad.length ? `\nPROBLEMS\n${bad.join('\n')}` : '\nall good');
 process.exit(bad.length ? 1 : 0);
